@@ -16,62 +16,186 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Clean Minimalist CSS (Modern SaaS / Executive Analytics Aesthetic)
+# 2. Comprehensive Clean SaaS Light CSS (Overrides Streamlit Dark-Mode Defaults)
 st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
 
     html, body, [class*="css"] {
-        font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
 
-    /* Clean light canvas */
+    /* Main App Canvas */
     .stApp {
-        background-color: #F8FAFC;
-        color: #0F172A;
+        background-color: #F4F7FB !important;
+        color: #0F172A !important;
     }
 
-    /* Reduce top padding & hide default footer clutter */
+    /* Top Header Bar (Fixes pitch-black top bar) */
+    header[data-testid="stHeader"] {
+        background-color: rgba(244, 247, 251, 0.88) !important;
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #E2E8F0;
+    }
+    header[data-testid="stHeader"] * {
+        color: #334155 !important;
+    }
+
     .block-container {
-        padding-top: 2rem;
+        padding-top: 1.75rem;
         padding-bottom: 3rem;
-        max-width: 1380px;
+        max-width: 1400px;
     }
     footer {visibility: hidden;}
 
-    /* Sidebar styling */
+    /* ================= SIDEBAR STYLING ================= */
     section[data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #E2E8F0 !important;
     }
-    section[data-testid="stSidebar"] .block-container {
-        padding-top: 1.5rem;
+    section[data-testid="stSidebar"] > div {
+        background-color: #FFFFFF !important;
+    }
+    /* Fix faint/invisible text inside Sidebar */
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
+        color: #1E293B !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+        color: #64748B !important;
+        font-size: 0.82rem !important;
     }
 
-    /* Clean Header Block */
-    .clean-header {
-        background-color: #FFFFFF;
+    .sidebar-brand {
+        background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+        border: 1px solid #DBEAFE;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+    }
+    .sidebar-brand-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A !important;
+        margin: 0 0 2px 0;
+    }
+    .sidebar-brand-sub {
+        font-size: 0.8rem;
+        color: #64748B !important;
+        margin: 0;
+    }
+
+    /* Clean Multiselect & Selectbox Inputs (Replaces black & red boxes) */
+    div[data-baseweb="select"] > div {
+        background-color: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 10px !important;
+        color: #0F172A !important;
+        min-height: 40px;
+        transition: all 0.15s ease;
+    }
+    div[data-baseweb="select"] > div:hover,
+    div[data-baseweb="select"] > div:focus-within {
+        background-color: #FFFFFF !important;
+        border-color: #2563EB !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    }
+    div[data-baseweb="select"] input {
+        color: #0F172A !important;
+    }
+    div[data-baseweb="select"] svg {
+        fill: #64748B !important;
+    }
+
+    /* Soft Blue Pills inside Multiselect */
+    span[data-baseweb="tag"] {
+        background-color: #EFF6FF !important;
+        border: 1px solid #BFDBFE !important;
+        border-radius: 6px !important;
+        padding: 2px 7px !important;
+        margin: 2px 3px 2px 0 !important;
+    }
+    span[data-baseweb="tag"] span {
+        color: #1D4ED8 !important;
+        font-size: 0.76rem !important;
+        font-weight: 500 !important;
+    }
+    span[data-baseweb="tag"] svg {
+        fill: #3B82F6 !important;
+    }
+    span[data-baseweb="tag"] svg:hover {
+        fill: #1D4ED8 !important;
+    }
+
+    /* Dropdown Menu Popover */
+    div[data-baseweb="popover"] ul[data-baseweb="menu"] {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
+    }
+    div[data-baseweb="popover"] li {
+        color: #0F172A !important;
+        font-size: 0.88rem !important;
+    }
+    div[data-baseweb="popover"] li:hover {
+        background-color: #EFF6FF !important;
+        color: #1D4ED8 !important;
+    }
+
+    /* Clean Royal Blue Sliders (Replaces red slider) */
+    div[data-baseweb="slider"] div[role="slider"] {
+        background-color: #2563EB !important;
+        border: 2.5px solid #FFFFFF !important;
+        box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45) !important;
+    }
+    div[data-baseweb="slider"] > div > div > div:nth-child(2) {
+        background-color: #2563EB !important;
+    }
+    div[data-testid="stSliderTickBarMin"],
+    div[data-testid="stSliderTickBarMax"],
+    div[data-baseweb="slider"] [data-testid="stThumbValue"] {
+        color: #2563EB !important;
+        font-weight: 600 !important;
+        font-size: 0.8rem !important;
+    }
+
+    .sidebar-status-card {
+        background-color: #F8FAFC;
         border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 12px;
+        font-size: 0.8rem;
+        color: #475569 !important;
+        line-height: 1.55;
+    }
+
+    /* ================= MAIN HEADER & KPI CARDS ================= */
+    .clean-header {
+        background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid #2563EB;
         border-radius: 14px;
-        padding: 24px 28px;
-        margin-bottom: 22px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
+        padding: 22px 28px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
     .header-badge {
         display: inline-block;
         background-color: #EFF6FF;
         color: #2563EB;
-        font-size: 0.78rem;
-        font-weight: 600;
+        font-size: 0.75rem;
+        font-weight: 700;
         padding: 4px 10px;
         border-radius: 999px;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.04em;
         margin-bottom: 8px;
     }
     .header-title {
@@ -82,96 +206,147 @@ st.markdown(
         letter-spacing: -0.02em;
     }
     .header-desc {
-        font-size: 0.95rem;
+        font-size: 0.94rem;
         color: #64748B;
         margin: 0;
     }
 
-    /* KPI Cards */
+    /* KPI Metric Cards */
     div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 18px 20px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-        transition: all 0.2s ease;
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 12px !important;
+        padding: 18px 20px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     div[data-testid="stMetric"]:hover {
-        border-color: #CBD5E1;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        transform: translateY(-2px);
+        border-color: #CBD5E1 !important;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05) !important;
     }
-    div[data-testid="stMetricLabel"] {
+    div[data-testid="stMetricLabel"] p {
         color: #64748B !important;
         font-size: 0.85rem !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
     }
-    div[data-testid="stMetricValue"] {
+    div[data-testid="stMetricValue"] div {
         color: #0F172A !important;
-        font-size: 1.65rem !important;
+        font-size: 1.68rem !important;
         font-weight: 700 !important;
         letter-spacing: -0.02em;
     }
+    div[data-testid="stMetricDelta"] {
+        background-color: #F1F5F9 !important;
+        color: #475569 !important;
+        padding: 2px 9px !important;
+        border-radius: 6px !important;
+        width: fit-content !important;
+        font-size: 0.78rem !important;
+        font-weight: 500 !important;
+    }
+    div[data-testid="stMetricDelta"] svg {
+        display: none !important;
+    }
 
-    /* Clean Segmented Tabs */
+    /* ================= SEGMENTED TABS ================= */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #F1F5F9;
-        padding: 5px;
-        border-radius: 10px;
-        border: 1px solid #E2E8F0;
-        width: fit-content;
+        gap: 6px !important;
+        background-color: #E2E8F0 !important;
+        padding: 4px !important;
+        border-radius: 10px !important;
+        width: fit-content !important;
     }
     .stTabs [data-baseweb="tab"] {
-        height: 38px;
-        border-radius: 7px;
-        padding: 0 18px;
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: #475569;
-        background-color: transparent;
+        height: 36px !important;
+        border-radius: 7px !important;
+        padding: 0 18px !important;
+        background-color: transparent !important;
         border: none !important;
+    }
+    .stTabs [data-baseweb="tab"] p {
+        color: #475569 !important;
+        font-size: 0.9rem !important;
+        font-weight: 500 !important;
     }
     .stTabs [aria-selected="true"] {
         background-color: #FFFFFF !important;
-        color: #0F172A !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1) !important;
+    }
+    .stTabs [aria-selected="true"] p {
+        color: #2563EB !important;
         font-weight: 600 !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .stTabs [data-baseweb="tab-highlight"],
+    .stTabs [data-baseweb="tab-border"] {
+        display: none !important;
     }
 
-    /* Section Card Wrapper */
-    .section-title {
-        font-size: 1.05rem;
+    /* Card Containers */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 14px !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02) !important;
+    }
+    .card-title {
+        font-size: 1.02rem;
         font-weight: 600;
         color: #0F172A;
-        margin-bottom: 2px;
+        margin: 0 0 2px 0;
     }
-    .section-caption {
-        font-size: 0.84rem;
+    .card-subtitle {
+        font-size: 0.82rem;
         color: #64748B;
-        margin-bottom: 12px;
+        margin: 0 0 8px 0;
     }
 
-    /* AI Prediction Result Card */
+    /* Buttons */
+    button[kind="primary"] {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+        padding: 0.55rem 1.2rem !important;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+    }
+    button[kind="primary"]:hover {
+        background-color: #1D4ED8 !important;
+    }
+    button[kind="secondary"] {
+        background-color: #FFFFFF !important;
+        color: #334155 !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 9px !important;
+        font-weight: 500 !important;
+    }
+    button[kind="secondary"]:hover {
+        border-color: #2563EB !important;
+        color: #2563EB !important;
+        background-color: #EFF6FF !important;
+    }
+
+    /* AI Prediction Box */
     .prediction-box {
         background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-top: 4px solid #2563EB;
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 24px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
     .pred-label {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 600;
         color: #64748B;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
         margin-bottom: 4px;
     }
     .pred-price {
         font-size: 2.35rem;
         font-weight: 700;
-        color: #0F172A;
+        color: #2563EB;
         letter-spacing: -0.03em;
         margin: 0 0 16px 0;
     }
@@ -188,9 +363,9 @@ st.markdown(
         margin-bottom: 2px;
     }
     .pred-stat-val {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 600;
-        color: #1E293B;
+        color: #0F172A;
     }
     </style>
     """,
@@ -199,10 +374,9 @@ st.markdown(
 
 GITHUB_RAW_URL = "https://raw.githubusercontent.com/theerachut-s-star/gaming-specs-analytics/main/gaming_pc_laptop_specs.csv"
 
-# Harmonious, high-contrast executive color palette (Cobalt Blue vs Warm Coral-Amber)
 PALETTE = {
-    "Gaming PC": "#2563EB",      # Crisp Royal Blue
-    "Gaming Laptop": "#F97316",  # Warm Vibrant Orange
+    "Gaming PC": "#2563EB",      # Royal Blue
+    "Gaming Laptop": "#F97316",  # Warm Orange
 }
 
 
@@ -263,17 +437,17 @@ def train_models(df: pd.DataFrame):
 
 def style_clean_chart(fig):
     fig.update_layout(
+        title=None,
         font=dict(family="Noto Sans Thai, Inter, sans-serif", color="#334155", size=12),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        margin=dict(l=20, r=20, t=48, b=20),
-        title_font=dict(size=15, color="#0F172A"),
+        margin=dict(l=12, r=12, t=36, b=16),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
-            xanchor="right",
-            x=1,
+            xanchor="left",
+            x=0,
             title_text="",
             font=dict(size=12, color="#475569"),
         ),
@@ -303,39 +477,76 @@ def style_clean_chart(fig):
 df = load_and_clean_data(GITHUB_RAW_URL)
 rf_price_model, rf_score_model = train_models(df)
 
+all_types = list(df["Device_Type"].unique())
+all_brands = sorted(df["Brand"].unique())
+all_gpus = sorted(df["GPU_Model"].unique())
+min_price, max_price = int(df["Price_THB"].min()), int(df["Price_THB"].max())
+
+# Initialize session state for filters so reset button works cleanly
+if "f_types" not in st.session_state:
+    st.session_state.f_types = all_types
+if "f_brands" not in st.session_state:
+    st.session_state.f_brands = all_brands
+if "f_gpus" not in st.session_state:
+    st.session_state.f_gpus = all_gpus
+if "f_price" not in st.session_state:
+    st.session_state.f_price = (min_price, max_price)
+
+def reset_filters():
+    st.session_state.f_types = all_types
+    st.session_state.f_brands = all_brands
+    st.session_state.f_gpus = all_gpus
+    st.session_state.f_price = (min_price, max_price)
+
 # --- Sidebar Filters ---
 with st.sidebar:
-    st.markdown("### ตัวกรองข้อมูล")
-    st.caption("เลือกเงื่อนไขสเปกเพื่ออัปเดตข้อมูลบนหน้าจอ")
-    st.markdown("<hr style='margin: 12px 0; border-color: #F1F5F9;'>", unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-title">ตัวกรองข้อมูลสเปก</div>
+            <p class="sidebar-brand-sub">เลือกเงื่อนไขเพื่ออัปเดตกราฟและตัวชี้วัด</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     selected_types = st.multiselect(
         "ประเภทอุปกรณ์",
-        options=df["Device_Type"].unique(),
-        default=df["Device_Type"].unique(),
+        options=all_types,
+        key="f_types",
+        placeholder="เลือกประเภทอุปกรณ์...",
     )
     selected_brands = st.multiselect(
         "แบรนด์ผู้ผลิต",
-        options=sorted(df["Brand"].unique()),
-        default=sorted(df["Brand"].unique()),
+        options=all_brands,
+        key="f_brands",
+        placeholder="เลือกแบรนด์...",
     )
     selected_gpus = st.multiselect(
         "รุ่นการ์ดจอ (GPU)",
-        options=sorted(df["GPU_Model"].unique()),
-        default=sorted(df["GPU_Model"].unique()),
+        options=all_gpus,
+        key="f_gpus",
+        placeholder="เลือกรุ่นการ์ดจอ...",
     )
-    min_price, max_price = int(df["Price_THB"].min()), int(df["Price_THB"].max())
     price_range = st.slider(
         "ช่วงงบประมาณ (บาท)",
         min_value=min_price,
         max_value=max_price,
-        value=(min_price, max_price),
+        key="f_price",
         step=1000,
     )
 
-    st.markdown("<hr style='margin: 16px 0; border-color: #F1F5F9;'>", unsafe_allow_html=True)
-    st.caption("แหล่งข้อมูล: GitHub Repository (`gaming-specs-analytics`)")
-    st.caption("แบบจำลองพยากรณ์: Random Forest Regressor")
+    st.button("รีเซ็ตตัวกรองทั้งหมด", on_click=reset_filters, use_container_width=True)
+
+    st.markdown(
+        """
+        <div class="sidebar-status-card">
+            <b>แหล่งข้อมูล:</b> GitHub Repository<br>
+            <b>โมเดลพยากรณ์:</b> Random Forest Regressor
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 filtered_df = df[
     (df["Device_Type"].isin(selected_types))
@@ -348,20 +559,18 @@ filtered_df = df[
 st.markdown(
     """
     <div class="clean-header">
-        <div>
-            <span class="header-badge">DATA VISUALIZATION & ANALYTICS</span>
-            <h1 class="header-title">Gaming PC & Laptop Analytics</h1>
-            <p class="header-desc">
-                วิเคราะห์เปรียบเทียบประสิทธิภาพความคุ้มค่า (Price-to-Performance) และระบบพยากรณ์ราคากลางฮาร์ดแวร์
-            </p>
-        </div>
+        <span class="header-badge">DATA VISUALIZATION & ANALYTICS</span>
+        <h1 class="header-title">Gaming PC & Laptop Analytics</h1>
+        <p class="header-desc">
+            วิเคราะห์เปรียบเทียบประสิทธิภาพความคุ้มค่า (Price-to-Performance) และระบบพยากรณ์ราคากลางฮาร์ดแวร์
+        </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
 if filtered_df.empty:
-    st.info("ไม่พบรายการที่ตรงกับตัวกรองที่เลือก กรุณาปรับเงื่อนไขในแถบด้านซ้าย")
+    st.info("ไม่พบรายการที่ตรงกับตัวกรองที่เลือก กรุณากด 'รีเซ็ตตัวกรองทั้งหมด' หรือปรับเงื่อนไขในแถบด้านซ้าย")
     st.stop()
 
 # --- KPI Metrics Row ---
@@ -389,17 +598,18 @@ with tab1:
 
     with c1:
         with st.container(border=True):
+            st.markdown('<div class="card-title">ความสัมพันธ์ระหว่างคะแนน Benchmark และราคา</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-subtitle">เปรียบเทียบระดับราคาต่อความแรง แยกตามประเภทอุปกรณ์และขนาด VRAM</div>', unsafe_allow_html=True)
             fig_scatter = px.scatter(
                 filtered_df,
                 x="Benchmark_Score",
                 y="Price_THB",
                 color="Device_Type",
                 size="VRAM_GB",
-                size_max=14,
+                size_max=13,
                 opacity=0.82,
                 color_discrete_map=PALETTE,
                 hover_data=["Brand", "CPU_Model", "GPU_Model", "RAM_GB", "TDP_Watts"],
-                title="ความสัมพันธ์ระหว่างคะแนน Benchmark และราคา",
                 labels={
                     "Benchmark_Score": "คะแนน 3DMark Time Spy",
                     "Price_THB": "ราคา (บาท)",
@@ -410,6 +620,8 @@ with tab1:
 
     with c2:
         with st.container(border=True):
+            st.markdown('<div class="card-title">ราคาเฉลี่ยแยกตามรุ่นการ์ดจอ (GPU)</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-subtitle">เปรียบเทียบราคาจำหน่ายเฉลี่ยระหว่าง Gaming PC และ Gaming Laptop</div>', unsafe_allow_html=True)
             avg_gpu = (
                 filtered_df.groupby(["GPU_Model", "Device_Type"], as_index=False)["Price_THB"]
                 .mean()
@@ -422,7 +634,6 @@ with tab1:
                 color="Device_Type",
                 barmode="group",
                 color_discrete_map=PALETTE,
-                title="ราคาเฉลี่ยแยกตามรุ่นการ์ดจอ (Gaming PC vs Laptop)",
                 labels={
                     "GPU_Model": "รุ่นการ์ดจอ",
                     "Price_THB": "ราคาเฉลี่ย (บาท)",
@@ -435,13 +646,14 @@ with tab1:
     c3, c4 = st.columns([3, 2], gap="medium")
     with c3:
         with st.container(border=True):
+            st.markdown('<div class="card-title">ความคุ้มค่าแยกตามแบรนด์ (บาทต่อ 1,000 คะแนน)</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-subtitle">ค่าต้นทุนต่อคะแนนยิ่งต่ำ แสดงว่าให้ความคุ้มค่าต่อเงินที่จ่ายสูงกว่า</div>', unsafe_allow_html=True)
             fig_box = px.box(
                 filtered_df,
                 x="Brand",
                 y="Cost_Per_1000_Pts",
                 color="Device_Type",
                 color_discrete_map=PALETTE,
-                title="ความคุ้มค่าแยกตามแบรนด์ (บาทต่อ 1,000 คะแนน — ยิ่งต่ำยิ่งคุ้มค่า)",
                 labels={
                     "Cost_Per_1000_Pts": "บาท / 1,000 คะแนน",
                     "Brand": "แบรนด์",
@@ -452,8 +664,8 @@ with tab1:
 
     with c4:
         with st.container(border=True):
-            st.markdown('<div class="section-title">5 อันดับรุ่นที่คุ้มค่าที่สุด</div>', unsafe_allow_html=True)
-            st.markdown('<div class="section-caption">เรียงตามต้นทุนต่อ 1,000 คะแนน Benchmark จากน้อยไปมาก</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title">5 อันดับรุ่นที่คุ้มค่าที่สุด</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-subtitle">เรียงตามต้นทุนต่อ 1,000 คะแนน Benchmark จากน้อยไปมาก</div>', unsafe_allow_html=True)
             top5 = (
                 filtered_df.nsmallest(5, "Cost_Per_1000_Pts")[
                     ["Device_Type", "Brand", "GPU_Model", "Benchmark_Score", "Price_THB", "Cost_Per_1000_Pts"]
@@ -473,7 +685,7 @@ with tab1:
                 top5.style.format({"คะแนน": "{:,.0f}", "ราคา (฿)": "{:,.0f}", "฿/1k คะแนน": "{:,.0f}"}),
                 use_container_width=True,
                 hide_index=True,
-                height=315,
+                height=330,
             )
 
 with tab2:
@@ -482,8 +694,8 @@ with tab2:
 
     with left_col:
         with st.container(border=True):
-            st.markdown('<div class="section-title">กำหนดสเปกฮาร์ดแวร์ที่ต้องการประเมิน</div>', unsafe_allow_html=True)
-            st.markdown('<div class="section-caption">เลือกองค์ประกอบฮาร์ดแวร์ด้านล่างเพื่อคำนวณราคากลางและประสิทธิภาพคาดการณ์</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title">กำหนดสเปกฮาร์ดแวร์ที่ต้องการประเมิน</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-subtitle">เลือกองค์ประกอบฮาร์ดแวร์ด้านล่างเพื่อคำนวณราคากลางและประสิทธิภาพคาดการณ์</div>', unsafe_allow_html=True)
 
             r1_c1, r1_c2 = st.columns(2)
             with r1_c1:
@@ -501,7 +713,7 @@ with tab2:
                 in_hz = st.select_slider("อัตรารีเฟรชหน้าจอ (Hz)", options=[144, 165, 180, 240], value=165)
 
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-            calc_clicked = st.button("คำนวณราคาประเมิน", type="primary", use_container_width=True)
+            st.button("คำนวณราคาประเมิน", type="primary", use_container_width=True)
 
     with right_col:
         input_df = pd.DataFrame([{
@@ -542,12 +754,12 @@ with tab2:
 
         st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
         with st.container(border=True):
+            st.markdown('<div class="card-title">ตำแหน่งราคาเทียบกับช่วงตลาด</div>', unsafe_allow_html=True)
             fig_gauge = go.Figure(
                 go.Indicator(
                     mode="gauge+number",
                     value=pred_price,
                     number={"prefix": "฿", "valueformat": ",.0f", "font": {"size": 26, "color": "#0F172A"}},
-                    title={"text": "ตำแหน่งราคาเทียบกับช่วงตลาด", "font": {"size": 14, "color": "#475569"}},
                     gauge={
                         "axis": {"range": [df["Price_THB"].min(), df["Price_THB"].max()], "tickcolor": "#94A3B8"},
                         "bar": {"color": "#2563EB", "thickness": 0.28},
@@ -563,8 +775,8 @@ with tab2:
                 )
             )
             fig_gauge.update_layout(
-                height=235,
-                margin=dict(l=24, r=24, t=42, b=12),
+                height=225,
+                margin=dict(l=24, r=24, t=20, b=12),
                 paper_bgcolor="#FFFFFF",
                 font={"family": "Noto Sans Thai, Inter, sans-serif"},
             )
@@ -575,8 +787,8 @@ with tab3:
     with st.container(border=True):
         top_bar1, top_bar2 = st.columns([3, 1])
         with top_bar1:
-            st.markdown('<div class="section-title">รายการข้อมูลสเปกฮาร์ดแวร์ทั้งหมด</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="section-caption">แสดงผล {len(filtered_df):,} รายการตามเงื่อนไขที่เลือก</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-title">รายการข้อมูลสเปกฮาร์ดแวร์ทั้งหมด</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card-subtitle">แสดงผล {len(filtered_df):,} รายการตามเงื่อนไขที่เลือก</div>', unsafe_allow_html=True)
         with top_bar2:
             csv_export = filtered_df.to_csv(index=False).encode("utf-8-sig")
             st.download_button(
