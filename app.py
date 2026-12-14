@@ -16,26 +16,35 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Comprehensive Clean SaaS Light CSS (Overrides Streamlit Dark-Mode Defaults)
+# 2. Comprehensive Clean SaaS Light Theme CSS (Forces crisp light UI regardless of browser dark mode)
 st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
 
-    html, body, [class*="css"] {
+    :root {
+        --primary-color: #2563EB !important;
+        --background-color: #F1F5F9 !important;
+        --secondary-background-color: #FFFFFF !important;
+        --text-color: #0F172A !important;
+        --font: 'Noto Sans Thai', 'Inter', sans-serif !important;
+    }
+
+    html, body, [class*="css"], .stApp {
         font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        color-scheme: light !important;
     }
 
     /* Main App Canvas */
     .stApp {
-        background-color: #F4F7FB !important;
+        background-color: #F1F5F9 !important;
         color: #0F172A !important;
     }
 
-    /* Top Header Bar (Fixes pitch-black top bar) */
+    /* Top Header Bar */
     header[data-testid="stHeader"] {
-        background-color: rgba(244, 247, 251, 0.88) !important;
-        backdrop-filter: blur(8px);
+        background-color: rgba(241, 245, 249, 0.85) !important;
+        backdrop-filter: blur(10px);
         border-bottom: 1px solid #E2E8F0;
     }
     header[data-testid="stHeader"] * {
@@ -54,22 +63,18 @@ st.markdown(
         background-color: #FFFFFF !important;
         border-right: 1px solid #E2E8F0 !important;
     }
-    section[data-testid="stSidebar"] > div {
+    section[data-testid="stSidebar"] > div,
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
         background-color: #FFFFFF !important;
     }
-    /* Fix faint/invisible text inside Sidebar */
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] span,
+
+    /* Force readable dark slate text inside Sidebar */
     section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
+    section[data-testid="stSidebar"] label p,
+    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
         color: #1E293B !important;
-    }
-    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-        color: #64748B !important;
-        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
     }
 
     .sidebar-brand {
@@ -77,13 +82,13 @@ st.markdown(
         border: 1px solid #DBEAFE;
         border-radius: 12px;
         padding: 14px 16px;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
     }
     .sidebar-brand-title {
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         font-weight: 700;
         color: #0F172A !important;
-        margin: 0 0 2px 0;
+        margin: 0 0 3px 0;
     }
     .sidebar-brand-sub {
         font-size: 0.8rem;
@@ -91,14 +96,21 @@ st.markdown(
         margin: 0;
     }
 
-    /* Clean Multiselect & Selectbox Inputs (Replaces black & red boxes) */
+    /* High-specificity override for Multiselect & Selectbox (Eliminates black boxes & red tags) */
+    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
     div[data-baseweb="select"] > div {
         background-color: #F8FAFC !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 10px !important;
         color: #0F172A !important;
-        min-height: 40px;
-        transition: all 0.15s ease;
+        min-height: 40px !important;
+        transition: all 0.15s ease !important;
+    }
+    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div > div,
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div {
+        background-color: transparent !important;
+        color: #0F172A !important;
     }
     div[data-baseweb="select"] > div:hover,
     div[data-baseweb="select"] > div:focus-within {
@@ -108,60 +120,78 @@ st.markdown(
     }
     div[data-baseweb="select"] input {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
     }
     div[data-baseweb="select"] svg {
         fill: #64748B !important;
+        color: #64748B !important;
     }
 
-    /* Soft Blue Pills inside Multiselect */
+    /* Clean Soft-Blue Tags inside Multiselect */
+    div[data-testid="stMultiSelect"] span[data-baseweb="tag"],
     span[data-baseweb="tag"] {
         background-color: #EFF6FF !important;
         border: 1px solid #BFDBFE !important;
         border-radius: 6px !important;
-        padding: 2px 7px !important;
-        margin: 2px 3px 2px 0 !important;
+        padding: 2px 8px !important;
+        margin: 2px 4px 2px 0 !important;
     }
+    div[data-testid="stMultiSelect"] span[data-baseweb="tag"] span,
     span[data-baseweb="tag"] span {
         color: #1D4ED8 !important;
         font-size: 0.76rem !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
     }
+    div[data-testid="stMultiSelect"] span[data-baseweb="tag"] svg,
     span[data-baseweb="tag"] svg {
         fill: #3B82F6 !important;
+        color: #3B82F6 !important;
     }
     span[data-baseweb="tag"] svg:hover {
-        fill: #1D4ED8 !important;
+        fill: #1E40AF !important;
     }
 
-    /* Dropdown Menu Popover */
-    div[data-baseweb="popover"] ul[data-baseweb="menu"] {
+    /* Dropdown Popover Menu */
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] > div,
+    ul[data-baseweb="menu"] {
         background-color: #FFFFFF !important;
+        border-color: #E2E8F0 !important;
+    }
+    ul[data-baseweb="menu"] {
         border: 1px solid #E2E8F0 !important;
         border-radius: 10px !important;
         box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
     }
-    div[data-baseweb="popover"] li {
+    ul[data-baseweb="menu"] li {
+        background-color: #FFFFFF !important;
         color: #0F172A !important;
         font-size: 0.88rem !important;
     }
-    div[data-baseweb="popover"] li:hover {
+    ul[data-baseweb="menu"] li:hover,
+    ul[data-baseweb="menu"] li[aria-selected="true"] {
         background-color: #EFF6FF !important;
         color: #1D4ED8 !important;
     }
 
-    /* Clean Royal Blue Sliders (Replaces red slider) */
-    div[data-baseweb="slider"] div[role="slider"] {
+    /* Clean Royal Blue Sliders (Eliminates red slider) */
+    div[data-testid="stSlider"] div[role="slider"] {
         background-color: #2563EB !important;
         border: 2.5px solid #FFFFFF !important;
-        box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45) !important;
+        box-shadow: 0 1px 5px rgba(37, 99, 235, 0.45) !important;
     }
-    div[data-baseweb="slider"] > div > div > div:nth-child(2) {
+    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {
+        background: #2563EB !important;
         background-color: #2563EB !important;
+    }
+    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {
+        background-color: #E2E8F0 !important;
     }
     div[data-testid="stSliderTickBarMin"],
     div[data-testid="stSliderTickBarMax"],
-    div[data-baseweb="slider"] [data-testid="stThumbValue"] {
+    div[data-testid="stSliderThumbValue"] {
         color: #2563EB !important;
+        background-color: transparent !important;
         font-weight: 600 !important;
         font-size: 0.8rem !important;
     }
@@ -171,82 +201,127 @@ st.markdown(
         border: 1px solid #E2E8F0;
         border-radius: 10px;
         padding: 12px 14px;
-        margin-top: 12px;
+        margin-top: 14px;
         font-size: 0.8rem;
         color: #475569 !important;
-        line-height: 1.55;
+        line-height: 1.6;
+    }
+    .sidebar-status-card b {
+        color: #0F172A !important;
     }
 
-    /* ================= MAIN HEADER & KPI CARDS ================= */
-    .clean-header {
-        background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+    /* ================= HERO HEADER ================= */
+    .hero-card {
+        background: linear-gradient(120deg, #FFFFFF 0%, #FFFFFF 65%, #EFF6FF 100%);
         border: 1px solid #E2E8F0;
         border-left: 5px solid #2563EB;
-        border-radius: 14px;
-        padding: 22px 28px;
+        border-radius: 16px;
+        padding: 24px 28px;
         margin-bottom: 20px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
     }
-    .header-badge {
+    .hero-badge {
         display: inline-block;
         background-color: #EFF6FF;
         color: #2563EB;
-        font-size: 0.75rem;
+        border: 1px solid #DBEAFE;
+        font-size: 0.74rem;
         font-weight: 700;
-        padding: 4px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
         letter-spacing: 0.04em;
         margin-bottom: 8px;
     }
-    .header-title {
-        font-size: 1.75rem;
+    .hero-title {
+        font-size: 1.8rem;
         font-weight: 700;
         color: #0F172A;
         margin: 0 0 4px 0;
         letter-spacing: -0.02em;
     }
-    .header-desc {
+    .hero-desc {
         font-size: 0.94rem;
-        color: #64748B;
+        color: #475569;
         margin: 0;
     }
+    .live-pill {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .live-dot {
+        height: 8px;
+        width: 8px;
+        background-color: #10B981;
+        border-radius: 50%;
+        display: inline-block;
+    }
 
-    /* KPI Metric Cards */
-    div[data-testid="stMetric"] {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E2E8F0 !important;
-        border-radius: 12px !important;
-        padding: 18px 20px !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    /* ================= CUSTOM KPI CARDS ================= */
+    .kpi-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        height: 100%;
     }
-    div[data-testid="stMetric"]:hover {
+    .kpi-card:hover {
         transform: translateY(-2px);
-        border-color: #CBD5E1 !important;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05) !important;
+        border-color: #CBD5E1;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
     }
-    div[data-testid="stMetricLabel"] p {
-        color: #64748B !important;
-        font-size: 0.85rem !important;
-        font-weight: 600 !important;
+    .kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
     }
-    div[data-testid="stMetricValue"] div {
-        color: #0F172A !important;
-        font-size: 1.68rem !important;
-        font-weight: 700 !important;
+    .kpi-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+    }
+    .kpi-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+    .kpi-value {
+        font-size: 1.72rem;
+        font-weight: 700;
+        color: #0F172A;
         letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin-bottom: 8px;
     }
-    div[data-testid="stMetricDelta"] {
-        background-color: #F1F5F9 !important;
-        color: #475569 !important;
-        padding: 2px 9px !important;
-        border-radius: 6px !important;
-        width: fit-content !important;
-        font-size: 0.78rem !important;
-        font-weight: 500 !important;
-    }
-    div[data-testid="stMetricDelta"] svg {
-        display: none !important;
+    .kpi-sub {
+        display: inline-block;
+        background-color: #F1F5F9;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 6px;
     }
 
     /* ================= SEGMENTED TABS ================= */
@@ -254,20 +329,23 @@ st.markdown(
         gap: 6px !important;
         background-color: #E2E8F0 !important;
         padding: 4px !important;
-        border-radius: 10px !important;
+        border-radius: 11px !important;
         width: fit-content !important;
     }
     .stTabs [data-baseweb="tab"] {
-        height: 36px !important;
-        border-radius: 7px !important;
-        padding: 0 18px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+        padding: 0 20px !important;
         background-color: transparent !important;
         border: none !important;
     }
     .stTabs [data-baseweb="tab"] p {
         color: #475569 !important;
         font-size: 0.9rem !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
+    }
+    .stTabs [data-baseweb="tab"]:hover p {
+        color: #0F172A !important;
     }
     .stTabs [aria-selected="true"] {
         background-color: #FFFFFF !important;
@@ -275,14 +353,14 @@ st.markdown(
     }
     .stTabs [aria-selected="true"] p {
         color: #2563EB !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
     }
     .stTabs [data-baseweb="tab-highlight"],
     .stTabs [data-baseweb="tab-border"] {
         display: none !important;
     }
 
-    /* Card Containers */
+    /* ================= CARD CONTAINERS & INSIGHTS ================= */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #FFFFFF !important;
         border: 1px solid #E2E8F0 !important;
@@ -290,15 +368,50 @@ st.markdown(
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02) !important;
     }
     .card-title {
-        font-size: 1.02rem;
-        font-weight: 600;
+        font-size: 1.03rem;
+        font-weight: 700;
         color: #0F172A;
         margin: 0 0 2px 0;
     }
     .card-subtitle {
-        font-size: 0.82rem;
+        font-size: 0.83rem;
         color: #64748B;
-        margin: 0 0 8px 0;
+        margin: 0 0 10px 0;
+    }
+
+    .insight-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 4px solid #2563EB;
+        border-radius: 12px;
+        padding: 16px 18px;
+        height: 100%;
+    }
+    .insight-card.orange {
+        border-left-color: #F97316;
+    }
+    .insight-card.emerald {
+        border-left-color: #10B981;
+    }
+    .insight-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #2563EB;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 4px;
+    }
+    .insight-card.orange .insight-label {
+        color: #EA580C;
+    }
+    .insight-card.emerald .insight-label {
+        color: #059669;
+    }
+    .insight-text {
+        font-size: 0.88rem;
+        color: #334155;
+        line-height: 1.5;
+        margin: 0;
     }
 
     /* Buttons */
@@ -306,9 +419,9 @@ st.markdown(
         background-color: #2563EB !important;
         color: #FFFFFF !important;
         border: none !important;
-        border-radius: 9px !important;
+        border-radius: 10px !important;
         font-weight: 600 !important;
-        padding: 0.55rem 1.2rem !important;
+        padding: 0.6rem 1.2rem !important;
         box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
     }
     button[kind="primary"]:hover {
@@ -318,8 +431,8 @@ st.markdown(
         background-color: #FFFFFF !important;
         color: #334155 !important;
         border: 1px solid #CBD5E1 !important;
-        border-radius: 9px !important;
-        font-weight: 500 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
     }
     button[kind="secondary"]:hover {
         border-color: #2563EB !important;
@@ -329,7 +442,7 @@ st.markdown(
 
     /* AI Prediction Box */
     .prediction-box {
-        background-color: #FFFFFF;
+        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
         border: 1px solid #E2E8F0;
         border-top: 4px solid #2563EB;
         border-radius: 14px;
@@ -337,14 +450,13 @@ st.markdown(
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
     .pred-label {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         font-weight: 600;
-        color: #64748B;
-        letter-spacing: 0.03em;
+        color: #475569;
         margin-bottom: 4px;
     }
     .pred-price {
-        font-size: 2.35rem;
+        font-size: 2.4rem;
         font-weight: 700;
         color: #2563EB;
         letter-spacing: -0.03em;
@@ -355,7 +467,7 @@ st.markdown(
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         padding-top: 16px;
-        border-top: 1px solid #F1F5F9;
+        border-top: 1px solid #E2E8F0;
     }
     .pred-stat-title {
         font-size: 0.8rem;
@@ -364,7 +476,7 @@ st.markdown(
     }
     .pred-stat-val {
         font-size: 1.08rem;
-        font-weight: 600;
+        font-weight: 700;
         color: #0F172A;
     }
     </style>
@@ -376,7 +488,7 @@ GITHUB_RAW_URL = "https://raw.githubusercontent.com/theerachut-s-star/gaming-spe
 
 PALETTE = {
     "Gaming PC": "#2563EB",      # Royal Blue
-    "Gaming Laptop": "#F97316",  # Warm Orange
+    "Gaming Laptop": "#F97316",  # Warm Coral-Orange
 }
 
 
@@ -441,7 +553,7 @@ def style_clean_chart(fig):
         font=dict(family="Noto Sans Thai, Inter, sans-serif", color="#334155", size=12),
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        margin=dict(l=12, r=12, t=36, b=16),
+        margin=dict(l=12, r=12, t=38, b=16),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -449,7 +561,7 @@ def style_clean_chart(fig):
             xanchor="left",
             x=0,
             title_text="",
-            font=dict(size=12, color="#475569"),
+            font=dict(size=12, color="#334155"),
         ),
         hoverlabel=dict(
             bgcolor="#FFFFFF",
@@ -482,7 +594,6 @@ all_brands = sorted(df["Brand"].unique())
 all_gpus = sorted(df["GPU_Model"].unique())
 min_price, max_price = int(df["Price_THB"].min()), int(df["Price_THB"].max())
 
-# Initialize session state for filters so reset button works cleanly
 if "f_types" not in st.session_state:
     st.session_state.f_types = all_types
 if "f_brands" not in st.session_state:
@@ -492,11 +603,13 @@ if "f_gpus" not in st.session_state:
 if "f_price" not in st.session_state:
     st.session_state.f_price = (min_price, max_price)
 
+
 def reset_filters():
     st.session_state.f_types = all_types
     st.session_state.f_brands = all_brands
     st.session_state.f_gpus = all_gpus
     st.session_state.f_price = (min_price, max_price)
+
 
 # --- Sidebar Filters ---
 with st.sidebar:
@@ -504,7 +617,7 @@ with st.sidebar:
         """
         <div class="sidebar-brand">
             <div class="sidebar-brand-title">ตัวกรองข้อมูลสเปก</div>
-            <p class="sidebar-brand-sub">เลือกเงื่อนไขเพื่ออัปเดตกราฟและตัวชี้วัด</p>
+            <p class="sidebar-brand-sub">ปรับเงื่อนไขเพื่ออัปเดตกราฟและตัวชี้วัด</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -536,6 +649,7 @@ with st.sidebar:
         step=1000,
     )
 
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
     st.button("รีเซ็ตตัวกรองทั้งหมด", on_click=reset_filters, use_container_width=True)
 
     st.markdown(
@@ -555,15 +669,20 @@ filtered_df = df[
     & (df["Price_THB"].between(price_range[0], price_range[1]))
 ]
 
-# --- Clean Header ---
+# --- Hero Header ---
 st.markdown(
-    """
-    <div class="clean-header">
-        <span class="header-badge">DATA VISUALIZATION & ANALYTICS</span>
-        <h1 class="header-title">Gaming PC & Laptop Analytics</h1>
-        <p class="header-desc">
-            วิเคราะห์เปรียบเทียบประสิทธิภาพความคุ้มค่า (Price-to-Performance) และระบบพยากรณ์ราคากลางฮาร์ดแวร์
-        </p>
+    f"""
+    <div class="hero-card">
+        <div>
+            <span class="hero-badge">DATA VISUALIZATION & ANALYTICS</span>
+            <h1 class="hero-title">Gaming PC & Laptop Analytics</h1>
+            <p class="hero-desc">
+                วิเคราะห์เปรียบเทียบประสิทธิภาพความคุ้มค่า (Price-to-Performance) และระบบพยากรณ์ราคากลางฮาร์ดแวร์
+            </p>
+        </div>
+        <div class="live-pill">
+            <span class="live-dot"></span> GitHub Live Data • {len(df)} Models
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -573,19 +692,75 @@ if filtered_df.empty:
     st.info("ไม่พบรายการที่ตรงกับตัวกรองที่เลือก กรุณากด 'รีเซ็ตตัวกรองทั้งหมด' หรือปรับเงื่อนไขในแถบด้านซ้าย")
     st.stop()
 
-# --- KPI Metrics Row ---
+# --- Custom Crisp KPI Cards Row ---
 avg_price = filtered_df["Price_THB"].mean()
 avg_bench = filtered_df["Benchmark_Score"].mean()
 avg_cost_pts = filtered_df["Cost_Per_1000_Pts"].mean()
 avg_tdp = filtered_df["TDP_Watts"].mean()
 
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("จำนวนรุ่นที่แสดง", f"{len(filtered_df):,} รุ่น", f"จากทั้งหมด {len(df)} รุ่น")
-col2.metric("ราคาจำหน่ายเฉลี่ย", f"฿{avg_price:,.0f}", f"เริ่มต้น ฿{filtered_df['Price_THB'].min():,.0f}")
-col3.metric("คะแนน 3DMark เฉลี่ย", f"{avg_bench:,.0f}", f"สูงสุด {filtered_df['Benchmark_Score'].max():,.0f}")
-col4.metric("ต้นทุนต่อ 1,000 คะแนน", f"฿{avg_cost_pts:,.0f}", f"กำลังไฟเฉลี่ย {avg_tdp:.0f} W", delta_color="off")
 
-st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
+with col1:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">จำนวนรุ่นที่แสดง</span>
+                <span class="kpi-icon" style="background:#EFF6FF; color:#2563EB;">#</span>
+            </div>
+            <div class="kpi-value">{len(filtered_df):,} รุ่น</div>
+            <span class="kpi-sub">จากทั้งหมด {len(df):,} รุ่น</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with col2:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">ราคาจำหน่ายเฉลี่ย</span>
+                <span class="kpi-icon" style="background:#ECFDF5; color:#059669;">฿</span>
+            </div>
+            <div class="kpi-value">฿{avg_price:,.0f}</div>
+            <span class="kpi-sub">เริ่มต้น ฿{filtered_df['Price_THB'].min():,.0f}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with col3:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">คะแนน 3DMark เฉลี่ย</span>
+                <span class="kpi-icon" style="background:#FFF7ED; color:#EA580C;">⚡</span>
+            </div>
+            <div class="kpi-value">{avg_bench:,.0f}</div>
+            <span class="kpi-sub">สูงสุด {filtered_df['Benchmark_Score'].max():,.0f} คะแนน</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with col4:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">ต้นทุนต่อ 1,000 คะแนน</span>
+                <span class="kpi-icon" style="background:#F5F3FF; color:#7C3AED;">★</span>
+            </div>
+            <div class="kpi-value">฿{avg_cost_pts:,.0f}</div>
+            <span class="kpi-sub">กำลังไฟเฉลี่ย {avg_tdp:.0f} W</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
 
 # --- Navigation Tabs ---
 tab1, tab2, tab3 = st.tabs(
@@ -607,7 +782,7 @@ with tab1:
                 color="Device_Type",
                 size="VRAM_GB",
                 size_max=13,
-                opacity=0.82,
+                opacity=0.84,
                 color_discrete_map=PALETTE,
                 hover_data=["Brand", "CPU_Model", "GPU_Model", "RAM_GB", "TDP_Watts"],
                 labels={
@@ -687,6 +862,54 @@ with tab1:
                 hide_index=True,
                 height=330,
             )
+
+    # Key Storytelling Summary Strip
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+    pc_sub = filtered_df[filtered_df["Device_Type"] == "Gaming PC"]
+    lap_sub = filtered_df[filtered_df["Device_Type"] == "Gaming Laptop"]
+
+    s1, s2, s3 = st.columns(3, gap="medium")
+    with s1:
+        pc_cost_txt = f"฿{pc_sub['Cost_Per_1000_Pts'].mean():,.0f}" if not pc_sub.empty else "-"
+        lap_cost_txt = f"฿{lap_sub['Cost_Per_1000_Pts'].mean():,.0f}" if not lap_sub.empty else "-"
+        st.markdown(
+            f"""
+            <div class="insight-card">
+                <div class="insight-label">ข้อค้นพบด้านความคุ้มค่า</div>
+                <p class="insight-text">
+                    <b>Gaming PC</b> มีต้นทุนเฉลี่ย <b>{pc_cost_txt}</b> ต่อ 1,000 คะแนน เทียบกับ <b>Gaming Laptop</b> ที่ <b>{lap_cost_txt}</b> ให้ความคุ้มค่าต่อประสิทธิภาพสูงกว่าอย่างชัดเจน
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with s2:
+        pc_tdp_txt = f"{pc_sub['TDP_Watts'].mean():.0f} W" if not pc_sub.empty else "-"
+        lap_tdp_txt = f"{lap_sub['TDP_Watts'].mean():.0f} W" if not lap_sub.empty else "-"
+        st.markdown(
+            f"""
+            <div class="insight-card orange">
+                <div class="insight-label">ข้อค้นพบด้านการใช้พลังงาน</div>
+                <p class="insight-text">
+                    <b>Gaming Laptop</b> ใช้กำลังไฟเฉลี่ยเพียง <b>{lap_tdp_txt}</b> ต่ำกว่า <b>Gaming PC</b> ({pc_tdp_txt}) เกือบครึ่งหนึ่ง เพื่อแลกกับความคล่องตัวและการพกพา
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with s3:
+        best_row = filtered_df.loc[filtered_df["Cost_Per_1000_Pts"].idxmin()]
+        st.markdown(
+            f"""
+            <div class="insight-card emerald">
+                <div class="insight-label">รุ่นที่คุ้มค่าสูงสุดในตัวกรองนี้</div>
+                <p class="insight-text">
+                    <b>{best_row['Brand']} ({best_row['Device_Type']})</b> การ์ดจอ <b>{best_row['GPU_Model']}</b> ทำคะแนนได้ {best_row['Benchmark_Score']:,.0f} คะแนน ในราคา ฿{best_row['Price_THB']:,.0f}
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 with tab2:
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
