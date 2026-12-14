@@ -16,23 +16,38 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Initialize Theme State (Default: Light Mode, synchronized across Dashboard & Sidebar)
+# Initialize Theme State (Default: Light Mode)
 if "dark_mode" not in st.session_state:
     st.session_state.dark_mode = False
 
-# Top-Right Theme Toggle Bar
-top_spacer, toggle_col = st.columns([4.2, 1.2])
-with toggle_col:
+# Synchronize Streamlit internal theme options if supported
+try:
+    st._config.set_option("theme.primaryColor", "#10B981")
+    st._config.set_option("theme.base", "dark" if st.session_state.dark_mode else "light")
+except Exception:
+    pass
+
+# Top-Right Theme Switcher Bar (Controls the entire page: Main Dashboard + Sidebar + Tables + Charts)
+top_left, top_right = st.columns([4.0, 1.35])
+with top_right:
+    toggle_label = "🌙 โหมดมืด (Dark Mode)" if not st.session_state.dark_mode else "☀️ โหมดสว่าง (Light Mode)"
     dark_mode = st.toggle(
-        "🌙 โหมดมืด (Dark Mode)",
+        toggle_label,
         key="dark_mode",
-        help="สลับธีมสีทั้งหน้า Dashboard และแถบตัวกรองสเปกระหว่างโหมดสว่างและโหมดมืด",
+        help="คลิกเพื่อสลับธีมสีทั้งหน้าเว็บ (Dashboard, แถบตัวกรอง, กราฟ และตารางข้อมูล)",
     )
 
-# 2. Synchronized Theme Palette (Main Dashboard + Sidebar Filter Panel)
+# Re-apply theme option immediately after toggle interaction
+try:
+    st._config.set_option("theme.primaryColor", "#10B981")
+    st._config.set_option("theme.base", "dark" if dark_mode else "light")
+except Exception:
+    pass
+
+# 2. Full-Page Adaptive Theme Palette (Light & Dark)
 if dark_mode:
     MAIN_BG = "#0B1120"
-    HEADER_BG = "rgba(11, 17, 32, 0.88)"
+    HEADER_BG = "rgba(11, 17, 32, 0.90)"
     HEADER_BORDER = "#1E293B"
     SIDEBAR_BG = "#0F172A"
     SIDEBAR_BORDER = "#1E293B"
@@ -48,13 +63,13 @@ if dark_mode:
     ACCENT = "#38BDF8"
     ACCENT_BG = "rgba(56, 189, 248, 0.14)"
     ACCENT_BORDER = "rgba(56, 189, 248, 0.35)"
-    # Green Filter Tags & Slider (Replaces Red Boxes)
+    # Emerald Green Filter Tags & Slider (Replaces Red Boxes)
     GREEN_BOX_BG = "#059669"
     GREEN_BOX_HOVER = "#10B981"
     GREEN_BOX_BORDER = "#34D399"
     GREEN_TEXT = "#34D399"
     GREEN_SOLID = "#10B981"
-    # Filter Boxes & Inputs (Dark Mode)
+    # Inputs & Controls
     INPUT_BG = "#1E293B"
     INPUT_HOVER_BG = "#263348"
     INPUT_BORDER = "#334155"
@@ -76,9 +91,16 @@ if dark_mode:
         {"range": [45000, 75000], "color": "#1E3A8A"},
         {"range": [75000, 120000], "color": "#1D4ED8"},
     ]
+    # Glide Data Grid (st.dataframe) Dark Theme Variables
+    GDG_BG = "#111827"
+    GDG_BG_ALT = "#1E293B"
+    GDG_HEADER = "#1E293B"
+    GDG_TEXT = "#F8FAFC"
+    GDG_TEXT_SUB = "#94A3B8"
+    GDG_BORDER = "#334155"
 else:
     MAIN_BG = "#F1F5F9"
-    HEADER_BG = "rgba(241, 245, 249, 0.88)"
+    HEADER_BG = "rgba(241, 245, 249, 0.90)"
     HEADER_BORDER = "#E2E8F0"
     SIDEBAR_BG = "#FFFFFF"
     SIDEBAR_BORDER = "#E2E8F0"
@@ -94,13 +116,13 @@ else:
     ACCENT = "#2563EB"
     ACCENT_BG = "#EFF6FF"
     ACCENT_BORDER = "#DBEAFE"
-    # Green Filter Tags & Slider (Replaces Red Boxes)
+    # Emerald Green Filter Tags & Slider (Replaces Red Boxes)
     GREEN_BOX_BG = "#10B981"
     GREEN_BOX_HOVER = "#059669"
     GREEN_BOX_BORDER = "#059669"
     GREEN_TEXT = "#059669"
     GREEN_SOLID = "#10B981"
-    # Filter Boxes & Inputs (Light Mode)
+    # Inputs & Controls
     INPUT_BG = "#F8FAFC"
     INPUT_HOVER_BG = "#FFFFFF"
     INPUT_BORDER = "#CBD5E1"
@@ -122,8 +144,15 @@ else:
         {"range": [45000, 75000], "color": "#DBEAFE"},
         {"range": [75000, 120000], "color": "#BFDBFE"},
     ]
+    # Glide Data Grid (st.dataframe) Light Theme Variables
+    GDG_BG = "#FFFFFF"
+    GDG_BG_ALT = "#F8FAFC"
+    GDG_HEADER = "#F1F5F9"
+    GDG_TEXT = "#0F172A"
+    GDG_TEXT_SUB = "#475569"
+    GDG_BORDER = "#E2E8F0"
 
-# 3. Custom CSS (Blue Headings + Green Filter Boxes + Synchronized Light/Dark Theme)
+# 3. Full-Page CSS Override (Blue Headings + Green Filter Tags/Slider + Complete Light/Dark Sync)
 st.markdown(
     f"""
     <style>
@@ -140,8 +169,11 @@ st.markdown(
         font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }}
 
-    /* ================= MAIN APP CANVAS ================= */
-    .stApp {{
+    /* ================= FULL-PAGE CANVAS & HEADER ================= */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    section.main {{
         background-color: {MAIN_BG} !important;
         color: {TEXT_PRIMARY} !important;
         transition: background-color 0.25s ease, color 0.25s ease;
@@ -150,7 +182,7 @@ st.markdown(
     header[data-testid="stHeader"] {{
         background-color: {HEADER_BG} !important;
         backdrop-filter: blur(10px);
-        border-bottom: 1px solid {HEADER_BORDER};
+        border-bottom: 1px solid {HEADER_BORDER} !important;
     }}
     header[data-testid="stHeader"] * {{
         color: {TEXT_SECONDARY} !important;
@@ -163,21 +195,31 @@ st.markdown(
     }}
     footer {{visibility: hidden;}}
 
-    /* Theme Toggle Label */
+    /* Theme Toggle Switch Styling */
+    div[data-testid="stToggle"] {{
+        background-color: {CARD_BG};
+        border: 1px solid {CARD_BORDER};
+        border-radius: 999px;
+        padding: 6px 14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        display: flex;
+        justify-content: center;
+    }}
     div[data-testid="stToggle"] label p {{
         color: {TEXT_PRIMARY} !important;
         font-weight: 600 !important;
-        font-size: 0.88rem !important;
+        font-size: 0.86rem !important;
     }}
 
-    /* ================= SYNCHRONIZED SIDEBAR ================= */
+    /* ================= FULL-PAGE SIDEBAR SYNC ================= */
     section[data-testid="stSidebar"] {{
         background-color: {SIDEBAR_BG} !important;
         border-right: 1px solid {SIDEBAR_BORDER} !important;
         transition: background-color 0.25s ease, border-color 0.25s ease;
     }}
     section[data-testid="stSidebar"] > div,
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
         background-color: {SIDEBAR_BG} !important;
     }}
 
@@ -190,7 +232,7 @@ st.markdown(
         border-radius: 8px !important;
     }}
 
-    /* Blue Filter Section Headings (ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ, ช่วงงบประมาณ) */
+    /* BLUE SECTION HEADINGS (ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ, ช่วงงบประมาณ) */
     html body .stApp section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
     html body .stApp section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label,
     html body .stApp section[data-testid="stSidebar"] label p {{
@@ -199,7 +241,7 @@ st.markdown(
         font-size: 0.9rem !important;
     }}
 
-    /* Sidebar Brand Box (Synchronized with Dashboard Theme + Blue Accent) */
+    /* Sidebar Brand Box */
     .sidebar-brand {{
         background: {SIDEBAR_BRAND_BG};
         border: 1px solid {ACCENT_BORDER};
@@ -221,9 +263,7 @@ st.markdown(
         margin: 0;
     }}
 
-    /* Multiselect Container Box (Matches Light/Dark Dashboard Theme) */
-    html body .stApp [data-testid="stMultiSelect"] > div,
-    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
+    /* Select & Multiselect Input Container (Matches Light/Dark Theme) */
     html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
     html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
         background-color: {INPUT_BG} !important;
@@ -240,7 +280,8 @@ st.markdown(
         background-color: {INPUT_HOVER_BG} !important;
         border-color: {BLUE_HEADING} !important;
     }}
-    html body .stApp [data-baseweb="select"] input {{
+    html body .stApp [data-baseweb="select"] input,
+    html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] div {{
         color: {INPUT_TEXT} !important;
         -webkit-text-fill-color: {INPUT_TEXT} !important;
     }}
@@ -249,34 +290,32 @@ st.markdown(
         color: {TEXT_SECONDARY} !important;
     }}
 
-    /* GREEN TAG BOXES (Replaces all Red Pills: Gaming PC, ASUS, RTX 4060, etc.) */
+    /* =====================================================================
+       FORCE GREEN TAG BOXES (Targets every possible Streamlit/BaseWeb tag DOM)
+       ===================================================================== */
     html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"],
     html body .stApp [data-testid="stMultiSelectTag"],
-    html body .stApp span[data-baseweb="tag"] {{
+    html body .stApp [data-baseweb="tag"],
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div:first-child > span,
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div:first-child > div:not(:has(input)) {{
+        background: {GREEN_BOX_BG} !important;
         background-color: {GREEN_BOX_BG} !important;
+        background-image: none !important;
         border: 1px solid {GREEN_BOX_BORDER} !important;
         border-radius: 7px !important;
-        padding: 2px 8px !important;
-        margin: 2px 4px 2px 0 !important;
     }}
     html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"]:hover,
     html body .stApp [data-testid="stMultiSelectTag"]:hover,
-    html body .stApp span[data-baseweb="tag"]:hover {{
+    html body .stApp [data-baseweb="tag"]:hover {{
+        background: {GREEN_BOX_HOVER} !important;
         background-color: {GREEN_BOX_HOVER} !important;
     }}
-    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] span,
-    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] div,
-    html body .stApp [data-testid="stMultiSelectTag"] span,
-    html body .stApp span[data-baseweb="tag"] span {{
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] *,
+    html body .stApp [data-testid="stMultiSelectTag"] *,
+    html body .stApp [data-baseweb="tag"] * {{
         color: #FFFFFF !important;
-        font-size: 0.78rem !important;
-        font-weight: 600 !important;
-    }}
-    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] svg,
-    html body .stApp [data-testid="stMultiSelectTag"] svg,
-    html body .stApp span[data-baseweb="tag"] svg {{
+        -webkit-text-fill-color: #FFFFFF !important;
         fill: #FFFFFF !important;
-        color: #FFFFFF !important;
     }}
 
     /* Dropdown Menu Popover */
@@ -289,7 +328,7 @@ st.markdown(
     html body ul[data-baseweb="menu"] {{
         border: 1px solid {CARD_BORDER} !important;
         border-radius: 10px !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
     }}
     html body ul[data-baseweb="menu"] li {{
         background-color: {CARD_BG} !important;
@@ -298,24 +337,27 @@ st.markdown(
     }}
     html body ul[data-baseweb="menu"] li:hover,
     html body ul[data-baseweb="menu"] li[aria-selected="true"] {{
-        background-color: rgba(16, 185, 129, 0.15) !important;
+        background-color: rgba(16, 185, 129, 0.16) !important;
         color: {GREEN_TEXT} !important;
         font-weight: 600 !important;
     }}
 
-    /* GREEN SLIDER IN SIDEBAR (Replaces Red Slider) */
-    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"],
-    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderThumb"] {{
-        background-color: {GREEN_SOLID} !important;
-        border: 2.5px solid #FFFFFF !important;
-        box-shadow: 0 1px 5px rgba(16, 185, 129, 0.5) !important;
-    }}
-    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    /* =====================================================================
+       FORCE GREEN SLIDER IN SIDEBAR (Overrides BaseWeb linear-gradient)
+       ===================================================================== */
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div {{
         background: {GREEN_SOLID} !important;
         background-color: {GREEN_SOLID} !important;
+        background-image: none !important;
     }}
-    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(1) {{
-        background-color: {SLIDER_TRACK} !important;
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"],
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] > div:first-child,
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderThumb"] {{
+        background: {GREEN_SOLID} !important;
+        background-color: {GREEN_SOLID} !important;
+        background-image: none !important;
+        border: 2.5px solid #FFFFFF !important;
+        box-shadow: 0 1px 5px rgba(16, 185, 129, 0.55) !important;
     }}
     html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderTickBarMin"],
     html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderTickBarMax"],
@@ -360,16 +402,37 @@ st.markdown(
         color: {BLUE_HEADING} !important;
         font-weight: 600 !important;
     }}
-    html body .stApp section.main [data-testid="stSlider"] [role="slider"] {{
-        background-color: {ACCENT} !important;
-    }}
-    html body .stApp section.main [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    html body .stApp section.main [data-testid="stSlider"] [data-baseweb="slider"] > div > div {{
         background: {ACCENT} !important;
+        background-image: none !important;
+    }}
+    html body .stApp section.main [data-testid="stSlider"] [role="slider"] {{
+        background: {ACCENT} !important;
+        background-color: {ACCENT} !important;
+        border: 2.5px solid #FFFFFF !important;
     }}
     html body .stApp section.main [data-testid="stSliderTickBarMin"],
     html body .stApp section.main [data-testid="stSliderTickBarMax"],
     html body .stApp section.main [data-testid="stSliderThumbValue"] {{
         color: {ACCENT} !important;
+    }}
+
+    /* ================= DATAFRAME / TABLE FULL-PAGE THEME SYNC ================= */
+    [data-testid="stDataFrame"],
+    [data-testid="stDataFrame"] > div {{
+        background-color: {GDG_BG} !important;
+        border-radius: 10px !important;
+        --gdg-bg-cell: {GDG_BG} !important;
+        --gdg-bg-cell-medium: {GDG_BG_ALT} !important;
+        --gdg-bg-header: {GDG_HEADER} !important;
+        --gdg-bg-header-has-focus: {GDG_HEADER} !important;
+        --gdg-bg-header-hovered: {GDG_BG_ALT} !important;
+        --gdg-text-dark: {GDG_TEXT} !important;
+        --gdg-text-medium: {GDG_TEXT_SUB} !important;
+        --gdg-text-light: {GDG_TEXT_SUB} !important;
+        --gdg-text-header: {GDG_TEXT} !important;
+        --gdg-border-color: {GDG_BORDER} !important;
+        --gdg-horizontal-border-color: {GDG_BORDER} !important;
     }}
 
     /* ================= HERO HEADER ================= */
@@ -741,6 +804,17 @@ def style_clean_chart(fig):
     return fig
 
 
+def style_table(df_to_style, fmt_dict):
+    return (
+        df_to_style.style.format(fmt_dict)
+        .set_properties(**{
+            "background-color": GDG_BG,
+            "color": GDG_TEXT,
+            "border-color": GDG_BORDER,
+        })
+    )
+
+
 df = load_and_clean_data(GITHUB_RAW_URL)
 rf_price_model, rf_score_model = train_models(df)
 
@@ -825,7 +899,7 @@ filtered_df = df[
 ]
 
 # --- Hero Header ---
-mode_label = "Dark Theme" if dark_mode else "Light Theme"
+mode_label = "Dark Mode" if dark_mode else "Light Mode"
 st.markdown(
     f"""
     <div class="hero-card">
@@ -1013,7 +1087,7 @@ with tab1:
                 )
             )
             st.dataframe(
-                top5.style.format({"คะแนน": "{:,.0f}", "ราคา (฿)": "{:,.0f}", "฿/1k คะแนน": "{:,.0f}"}),
+                style_table(top5, {"คะแนน": "{:,.0f}", "ราคา (฿)": "{:,.0f}", "฿/1k คะแนน": "{:,.0f}"}),
                 use_container_width=True,
                 hide_index=True,
                 height=330,
@@ -1175,8 +1249,9 @@ with tab3:
             )
 
         st.dataframe(
-            filtered_df.style.format(
-                {"Price_THB": "฿{:,.0f}", "Benchmark_Score": "{:,.0f}", "Cost_Per_1000_Pts": "฿{:,.0f}"}
+            style_table(
+                filtered_df,
+                {"Price_THB": "฿{:,.0f}", "Benchmark_Score": "{:,.0f}", "Cost_Per_1000_Pts": "฿{:,.0f}"},
             ),
             use_container_width=True,
             hide_index=True,
