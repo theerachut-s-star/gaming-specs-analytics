@@ -16,24 +16,26 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Initialize Theme State (Default: Light Dashboard + Dark Sidebar)
+# Initialize Theme State (Default: Light Mode, synchronized across Dashboard & Sidebar)
 if "dark_mode" not in st.session_state:
     st.session_state.dark_mode = False
 
-# Top-Right Theme Toggle Bar on Main Dashboard
-top_spacer, toggle_col = st.columns([4.2, 1.15])
+# Top-Right Theme Toggle Bar
+top_spacer, toggle_col = st.columns([4.2, 1.2])
 with toggle_col:
     dark_mode = st.toggle(
         "🌙 โหมดมืด (Dark Mode)",
         key="dark_mode",
-        help="สลับธีมสีหน้า Dashboard ระหว่างโหมดสว่างและโหมดมืด",
+        help="สลับธีมสีทั้งหน้า Dashboard และแถบตัวกรองสเปกระหว่างโหมดสว่างและโหมดมืด",
     )
 
-# 2. Define Dynamic Main Dashboard Palette (Sidebar stays Dark Theme always)
+# 2. Synchronized Theme Palette (Main Dashboard + Sidebar Filter Panel)
 if dark_mode:
     MAIN_BG = "#0B1120"
     HEADER_BG = "rgba(11, 17, 32, 0.88)"
     HEADER_BORDER = "#1E293B"
+    SIDEBAR_BG = "#0F172A"
+    SIDEBAR_BORDER = "#1E293B"
     CARD_BG = "#111827"
     CARD_ALT_BG = "#1E293B"
     CARD_BORDER = "#334155"
@@ -44,6 +46,17 @@ if dark_mode:
     ACCENT = "#38BDF8"
     ACCENT_BG = "rgba(56, 189, 248, 0.14)"
     ACCENT_BORDER = "rgba(56, 189, 248, 0.35)"
+    # Emerald Green Filter Tags & Accents (Dark Mode)
+    GREEN_TEXT = "#34D399"
+    GREEN_BG = "rgba(16, 185, 129, 0.18)"
+    GREEN_BORDER = "rgba(52, 211, 153, 0.45)"
+    GREEN_SOLID = "#10B981"
+    # Filter Boxes & Inputs (Dark Mode)
+    INPUT_BG = "#1E293B"
+    INPUT_HOVER_BG = "#263348"
+    INPUT_BORDER = "#334155"
+    INPUT_TEXT = "#F8FAFC"
+    SLIDER_TRACK = "#334155"
     PILL_BG = "#1E293B"
     PILL_TEXT = "#CBD5E1"
     TAB_LIST_BG = "#1E293B"
@@ -51,10 +64,7 @@ if dark_mode:
     TAB_ACTIVE_TEXT = "#38BDF8"
     TAB_INACTIVE_TEXT = "#CBD5E1"
     HERO_GRADIENT = "linear-gradient(125deg, #111827 0%, #111827 60%, #1E293B 100%)"
-    HERO_ACCENT = "#38BDF8"
-    INPUT_BG = "#1E293B"
-    INPUT_BORDER = "#334155"
-    INPUT_TEXT = "#F8FAFC"
+    SIDEBAR_BRAND_BG = "linear-gradient(135deg, #1E293B 0%, #0F172A 100%)"
     GRID_COLOR = "#1E293B"
     CHART_PALETTE = {"Gaming PC": "#38BDF8", "Gaming Laptop": "#FB923C"}
     GAUGE_BG = "#1E293B"
@@ -67,6 +77,8 @@ else:
     MAIN_BG = "#F1F5F9"
     HEADER_BG = "rgba(241, 245, 249, 0.88)"
     HEADER_BORDER = "#E2E8F0"
+    SIDEBAR_BG = "#FFFFFF"
+    SIDEBAR_BORDER = "#E2E8F0"
     CARD_BG = "#FFFFFF"
     CARD_ALT_BG = "#F8FAFC"
     CARD_BORDER = "#E2E8F0"
@@ -77,6 +89,17 @@ else:
     ACCENT = "#2563EB"
     ACCENT_BG = "#EFF6FF"
     ACCENT_BORDER = "#DBEAFE"
+    # Emerald Green Filter Tags & Accents (Light Mode)
+    GREEN_TEXT = "#047857"
+    GREEN_BG = "#ECFDF5"
+    GREEN_BORDER = "#6EE7B7"
+    GREEN_SOLID = "#059669"
+    # Filter Boxes & Inputs (Light Mode)
+    INPUT_BG = "#F8FAFC"
+    INPUT_HOVER_BG = "#FFFFFF"
+    INPUT_BORDER = "#CBD5E1"
+    INPUT_TEXT = "#0F172A"
+    SLIDER_TRACK = "#E2E8F0"
     PILL_BG = "#F1F5F9"
     PILL_TEXT = "#475569"
     TAB_LIST_BG = "#E2E8F0"
@@ -84,10 +107,7 @@ else:
     TAB_ACTIVE_TEXT = "#2563EB"
     TAB_INACTIVE_TEXT = "#334155"
     HERO_GRADIENT = "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 65%, #EFF6FF 100%)"
-    HERO_ACCENT = "#2563EB"
-    INPUT_BG = "#F8FAFC"
-    INPUT_BORDER = "#CBD5E1"
-    INPUT_TEXT = "#0F172A"
+    SIDEBAR_BRAND_BG = "linear-gradient(135deg, #ECFDF5 0%, #F8FAFC 100%)"
     GRID_COLOR = "#F1F5F9"
     CHART_PALETTE = {"Gaming PC": "#2563EB", "Gaming Laptop": "#F97316"}
     GAUGE_BG = "#F8FAFC"
@@ -97,7 +117,7 @@ else:
         {"range": [75000, 120000], "color": "#BFDBFE"},
     ]
 
-# 3. Inject Custom CSS (Dark Sidebar + Adaptive Light/Dark Main Dashboard)
+# 3. High-Specificity CSS (Synchronizes Sidebar & Filter Boxes with Active Theme + Green Tags)
 st.markdown(
     f"""
     <style>
@@ -130,185 +150,202 @@ st.markdown(
     }}
     footer {{visibility: hidden;}}
 
-    /* Theme Toggle Label in Main Canvas */
+    /* Theme Toggle Label */
     div[data-testid="stToggle"] label p {{
         color: {TEXT_PRIMARY} !important;
         font-weight: 600 !important;
         font-size: 0.88rem !important;
     }}
 
-    /* ================= DARK SIDEBAR (ALWAYS SLEEK DARK) ================= */
+    /* ================= SYNCHRONIZED SIDEBAR ================= */
     section[data-testid="stSidebar"] {{
-        background-color: #0F172A !important;
-        border-right: 1px solid #1E293B !important;
+        background-color: {SIDEBAR_BG} !important;
+        border-right: 1px solid {SIDEBAR_BORDER} !important;
+        transition: background-color 0.25s ease, border-color 0.25s ease;
     }}
     section[data-testid="stSidebar"] > div,
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-        background-color: #0F172A !important;
+        background-color: {SIDEBAR_BG} !important;
     }}
 
     /* Sidebar Collapse Button */
     section[data-testid="stSidebar"] button[kind="header"],
     button[data-testid="stSidebarCollapseButton"] {{
-        color: #CBD5E1 !important;
-        background-color: #1E293B !important;
+        color: {TEXT_PRIMARY} !important;
+        background-color: {INPUT_BG} !important;
+        border: 1px solid {INPUT_BORDER} !important;
         border-radius: 8px !important;
     }}
-    section[data-testid="stSidebar"] button[kind="header"]:hover {{
-        background-color: #334155 !important;
-        color: #FFFFFF !important;
+
+    /* Sidebar Filter Widget Labels (ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ) */
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+    html body .stApp section[data-testid="stSidebar"] label p {{
+        color: {GREEN_TEXT} !important;
+        font-weight: 700 !important;
+        font-size: 0.86rem !important;
     }}
 
-    /* Sidebar Labels */
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] label p,
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{
-        color: #E2E8F0 !important;
-        font-weight: 600 !important;
-        font-size: 0.85rem !important;
-    }}
-
-    /* Sidebar Header Box */
+    /* Sidebar Brand Box (Synchronized with Dashboard Theme) */
     .sidebar-brand {{
-        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-        border: 1px solid #334155;
-        border-left: 4px solid #38BDF8;
+        background: {SIDEBAR_BRAND_BG};
+        border: 1px solid {GREEN_BORDER};
+        border-left: 4px solid {GREEN_SOLID};
         border-radius: 12px;
         padding: 15px 16px;
         margin-bottom: 18px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }}
     .sidebar-brand-title {{
         font-size: 1.04rem;
         font-weight: 700;
-        color: #F8FAFC !important;
+        color: {TEXT_PRIMARY} !important;
         margin: 0 0 3px 0;
     }}
     .sidebar-brand-sub {{
         font-size: 0.8rem;
-        color: #94A3B8 !important;
+        color: {TEXT_SECONDARY} !important;
         margin: 0;
     }}
 
-    /* Dark Sidebar Multiselect Boxes */
-    section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
-        background-color: #1E293B !important;
-        border: 1px solid #334155 !important;
-        border-radius: 10px !important;
-        color: #F8FAFC !important;
-        min-height: 40px !important;
-        transition: all 0.15s ease !important;
-    }}
-    section[data-testid="stSidebar"] div[data-baseweb="select"] > div:hover,
-    section[data-testid="stSidebar"] div[data-baseweb="select"] > div:focus-within {{
-        border-color: #38BDF8 !important;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
-    }}
-    section[data-testid="stSidebar"] div[data-baseweb="select"] input {{
-        color: #F8FAFC !important;
-        -webkit-text-fill-color: #F8FAFC !important;
-    }}
-    section[data-testid="stSidebar"] div[data-baseweb="select"] svg {{
-        fill: #94A3B8 !important;
-        color: #94A3B8 !important;
-    }}
-
-    /* Sleek Cyan-Blue Pills inside Dark Sidebar (Replaces Red Tags) */
-    section[data-testid="stSidebar"] span[data-baseweb="tag"] {{
-        background-color: rgba(56, 189, 248, 0.15) !important;
-        border: 1px solid rgba(56, 189, 248, 0.38) !important;
-        border-radius: 6px !important;
-        padding: 2px 8px !important;
-        margin: 2px 4px 2px 0 !important;
-    }}
-    section[data-testid="stSidebar"] span[data-baseweb="tag"] span {{
-        color: #7DD3FC !important;
-        font-size: 0.76rem !important;
-        font-weight: 600 !important;
-    }}
-    section[data-testid="stSidebar"] span[data-baseweb="tag"] svg {{
-        fill: #38BDF8 !important;
-        color: #38BDF8 !important;
-    }}
-    section[data-testid="stSidebar"] span[data-baseweb="tag"] svg:hover {{
-        fill: #FFFFFF !important;
-    }}
-
-    /* Dark Sidebar Slider (Replaces Red Slider) */
-    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[role="slider"] {{
-        background-color: #38BDF8 !important;
-        border: 2.5px solid #0F172A !important;
-        box-shadow: 0 0 0 2px #38BDF8 !important;
-    }}
-    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
-        background: #38BDF8 !important;
-        background-color: #38BDF8 !important;
-    }}
-    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {{
-        background-color: #334155 !important;
-    }}
-    section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMin"],
-    section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMax"],
-    section[data-testid="stSidebar"] div[data-testid="stSliderThumbValue"] {{
-        color: #38BDF8 !important;
-        background-color: transparent !important;
-        font-weight: 600 !important;
-        font-size: 0.8rem !important;
-    }}
-
-    /* Dark Sidebar Reset Button */
-    section[data-testid="stSidebar"] button[kind="secondary"] {{
-        background-color: #1E293B !important;
-        color: #F8FAFC !important;
-        border: 1px solid #334155 !important;
-        border-radius: 10px !important;
-        font-weight: 600 !important;
-    }}
-    section[data-testid="stSidebar"] button[kind="secondary"]:hover {{
-        background-color: #334155 !important;
-        border-color: #38BDF8 !important;
-        color: #38BDF8 !important;
-    }}
-
-    /* Dark Sidebar Status Card */
-    .sidebar-status-card {{
-        background-color: #1E293B;
-        border: 1px solid #334155;
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin-top: 14px;
-        font-size: 0.8rem;
-        color: #94A3B8 !important;
-        line-height: 1.6;
-    }}
-    .sidebar-status-card b {{
-        color: #F8FAFC !important;
-    }}
-
-    /* ================= MAIN CONTENT WIDGETS (ADAPTIVE LIGHT/DARK) ================= */
-    .stApp section.main div[data-baseweb="select"] > div {{
+    /* High-Specificity Select & Multiselect Input Boxes (Matches Active Dashboard Theme) */
+    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div {{
         background-color: {INPUT_BG} !important;
         border: 1px solid {INPUT_BORDER} !important;
         border-radius: 10px !important;
         color: {INPUT_TEXT} !important;
+        min-height: 40px !important;
+        transition: all 0.15s ease !important;
     }}
-    .stApp section.main div[data-baseweb="select"] span,
-    .stApp section.main div[data-baseweb="select"] div {{
+    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div > div {{
+        background-color: transparent !important;
         color: {INPUT_TEXT} !important;
     }}
-    .stApp section.main div[data-testid="stWidgetLabel"] p {{
+    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div:hover,
+    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div:focus-within {{
+        background-color: {INPUT_HOVER_BG} !important;
+        border-color: {GREEN_SOLID} !important;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+    }}
+    html body .stApp [data-baseweb="select"] input {{
+        color: {INPUT_TEXT} !important;
+        -webkit-text-fill-color: {INPUT_TEXT} !important;
+    }}
+    html body .stApp [data-baseweb="select"] svg {{
+        fill: {TEXT_SECONDARY} !important;
+        color: {TEXT_SECONDARY} !important;
+    }}
+
+    /* Emerald Green Filter Tags (Replaces Red Tags in ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ) */
+    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] {{
+        background-color: {GREEN_BG} !important;
+        border: 1px solid {GREEN_BORDER} !important;
+        border-radius: 6px !important;
+        padding: 2px 8px !important;
+        margin: 2px 4px 2px 0 !important;
+    }}
+    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] span,
+    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] div {{
+        color: {GREEN_TEXT} !important;
+        font-size: 0.77rem !important;
+        font-weight: 700 !important;
+    }}
+    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] svg {{
+        fill: {GREEN_TEXT} !important;
+        color: {GREEN_TEXT} !important;
+    }}
+    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] svg:hover {{
+        opacity: 0.75 !important;
+    }}
+
+    /* Dropdown Menu Popover (Matches Active Theme) */
+    html body [data-baseweb="popover"],
+    html body [data-baseweb="popover"] > div,
+    html body ul[data-baseweb="menu"][data-baseweb="menu"] {{
+        background-color: {CARD_BG} !important;
+        border-color: {CARD_BORDER} !important;
+    }}
+    html body ul[data-baseweb="menu"][data-baseweb="menu"] {{
+        border: 1px solid {CARD_BORDER} !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+    }}
+    html body ul[data-baseweb="menu"][data-baseweb="menu"] li {{
+        background-color: {CARD_BG} !important;
+        color: {TEXT_PRIMARY} !important;
+        font-size: 0.88rem !important;
+    }}
+    html body ul[data-baseweb="menu"][data-baseweb="menu"] li:hover,
+    html body ul[data-baseweb="menu"][data-baseweb="menu"] li[aria-selected="true"] {{
+        background-color: {GREEN_BG} !important;
+        color: {GREEN_TEXT} !important;
+        font-weight: 600 !important;
+    }}
+
+    /* Emerald Green Sidebar Slider (Replaces Red Slider) */
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[role="slider"] {{
+        background-color: {GREEN_SOLID} !important;
+        border: 2.5px solid {SIDEBAR_BG} !important;
+        box-shadow: 0 0 0 2px {GREEN_SOLID} !important;
+    }}
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+        background: {GREEN_SOLID} !important;
+        background-color: {GREEN_SOLID} !important;
+    }}
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {{
+        background-color: {SLIDER_TRACK} !important;
+    }}
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMin"],
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMax"],
+    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderThumbValue"] {{
+        color: {GREEN_TEXT} !important;
+        background-color: transparent !important;
+        font-weight: 700 !important;
+        font-size: 0.8rem !important;
+    }}
+
+    /* Sidebar Reset Button (Matches Active Theme) */
+    html body .stApp section[data-testid="stSidebar"] button[kind="secondary"] {{
+        background-color: {INPUT_BG} !important;
+        color: {TEXT_PRIMARY} !important;
+        border: 1px solid {INPUT_BORDER} !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }}
+    html body .stApp section[data-testid="stSidebar"] button[kind="secondary"]:hover {{
+        background-color: {GREEN_BG} !important;
+        border-color: {GREEN_SOLID} !important;
+        color: {GREEN_TEXT} !important;
+    }}
+
+    /* Sidebar Status Card (Matches Active Theme) */
+    .sidebar-status-card {{
+        background-color: {INPUT_BG};
+        border: 1px solid {INPUT_BORDER};
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 14px;
+        font-size: 0.8rem;
+        color: {TEXT_SECONDARY} !important;
+        line-height: 1.6;
+    }}
+    .sidebar-status-card b {{
+        color: {TEXT_PRIMARY} !important;
+    }}
+
+    /* ================= MAIN CONTENT WIDGETS ================= */
+    html body .stApp section.main div[data-testid="stWidgetLabel"] p {{
         color: {TEXT_PRIMARY} !important;
         font-weight: 600 !important;
     }}
-    .stApp section.main div[data-testid="stSlider"] div[role="slider"] {{
+    html body .stApp section.main div[data-testid="stSlider"] div[role="slider"] {{
         background-color: {ACCENT} !important;
     }}
-    .stApp section.main div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    html body .stApp section.main div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
         background: {ACCENT} !important;
     }}
-    .stApp section.main div[data-testid="stSliderTickBarMin"],
-    .stApp section.main div[data-testid="stSliderTickBarMax"],
-    .stApp section.main div[data-testid="stSliderThumbValue"] {{
+    html body .stApp section.main div[data-testid="stSliderTickBarMin"],
+    html body .stApp section.main div[data-testid="stSliderTickBarMax"],
+    html body .stApp section.main div[data-testid="stSliderThumbValue"] {{
         color: {ACCENT} !important;
     }}
 
@@ -316,7 +353,7 @@ st.markdown(
     .hero-card {{
         background: {HERO_GRADIENT};
         border: 1px solid {CARD_BORDER};
-        border-left: 5px solid {HERO_ACCENT};
+        border-left: 5px solid {ACCENT};
         border-radius: 16px;
         padding: 24px 28px;
         margin-bottom: 20px;
@@ -424,7 +461,7 @@ st.markdown(
         border-radius: 6px;
     }}
 
-    /* ================= SEGMENTED TABS (HIGH CONTRAST IN BOTH MODES) ================= */
+    /* ================= SEGMENTED TABS ================= */
     .stTabs [data-baseweb="tab-list"] {{
         gap: 6px !important;
         background-color: {TAB_LIST_BG} !important;
@@ -706,7 +743,7 @@ def reset_filters():
     st.session_state.f_price = (min_price, max_price)
 
 
-# --- Dark Sidebar Filters ---
+# --- Synchronized Sidebar Filters ---
 with st.sidebar:
     st.markdown(
         """
