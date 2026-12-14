@@ -22,7 +22,6 @@ if "theme_choice" not in st.session_state:
 
 is_dark = st.session_state.theme_choice == "🌙 Dark"
 
-# Sync Streamlit base theme option early
 try:
     st._config.set_option("theme.primaryColor", "#10B981")
     st._config.set_option("theme.base", "dark" if is_dark else "light")
@@ -43,18 +42,15 @@ if is_dark:
     TEXT_PRIMARY = "#F8FAFC"
     TEXT_SECONDARY = "#94A3B8"
     TEXT_MUTED = "#64748B"
-    # Blue Section Headings
     BLUE_HEADING = "#38BDF8"
     ACCENT = "#38BDF8"
     ACCENT_BG = "rgba(56, 189, 248, 0.14)"
     ACCENT_BORDER = "rgba(56, 189, 248, 0.35)"
-    # Green Filter Tags & Slider
     GREEN_BOX_BG = "#059669"
     GREEN_BOX_HOVER = "#10B981"
     GREEN_BOX_BORDER = "#34D399"
     GREEN_TEXT = "#34D399"
     GREEN_SOLID = "#10B981"
-    # Inputs & Controls
     INPUT_BG = "#1E293B"
     INPUT_HOVER_BG = "#263348"
     INPUT_BORDER = "#334155"
@@ -93,18 +89,15 @@ else:
     TEXT_PRIMARY = "#0F172A"
     TEXT_SECONDARY = "#475569"
     TEXT_MUTED = "#64748B"
-    # Blue Section Headings
     BLUE_HEADING = "#2563EB"
     ACCENT = "#2563EB"
     ACCENT_BG = "#EFF6FF"
     ACCENT_BORDER = "#DBEAFE"
-    # Green Filter Tags & Slider
     GREEN_BOX_BG = "#10B981"
     GREEN_BOX_HOVER = "#059669"
     GREEN_BOX_BORDER = "#059669"
     GREEN_TEXT = "#059669"
     GREEN_SOLID = "#10B981"
-    # Inputs & Controls
     INPUT_BG = "#F8FAFC"
     INPUT_HOVER_BG = "#FFFFFF"
     INPUT_BORDER = "#CBD5E1"
@@ -195,7 +188,6 @@ st.markdown(
         cursor: pointer !important;
         transition: all 0.2s ease !important;
     }}
-    /* Hide default radio circle */
     div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {{
         display: none !important;
     }}
@@ -206,7 +198,6 @@ st.markdown(
         margin: 0 !important;
         text-align: center !important;
     }}
-    /* Active Theme Pill */
     div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {{
         background-color: {TAB_ACTIVE_BG} !important;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;
@@ -228,7 +219,6 @@ st.markdown(
         background-color: {SIDEBAR_BG} !important;
     }}
 
-    /* Sidebar Collapse Button */
     section[data-testid="stSidebar"] button[kind="header"],
     button[data-testid="stSidebarCollapseButton"] {{
         color: {TEXT_PRIMARY} !important;
@@ -245,7 +235,6 @@ st.markdown(
         font-size: 0.9rem !important;
     }}
 
-    /* Keep Radio pill text unaffected by the blue label rule above */
     html body .stApp div[data-testid="stRadio"] label p {{
         color: {TAB_INACTIVE_TEXT} !important;
     }}
@@ -388,19 +377,24 @@ st.markdown(
         color: {BLUE_HEADING} !important;
     }}
 
-    /* Sidebar Status Card */
+    /* Sidebar Status & Reference Card */
     .sidebar-status-card {{
         background-color: {INPUT_BG};
         border: 1px solid {INPUT_BORDER};
         border-radius: 10px;
         padding: 12px 14px;
         margin-top: 14px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: {TEXT_SECONDARY} !important;
         line-height: 1.6;
     }}
     .sidebar-status-card b {{
         color: {TEXT_PRIMARY} !important;
+    }}
+    .sidebar-status-card a {{
+        color: {BLUE_HEADING} !important;
+        text-decoration: none;
+        font-weight: 600;
     }}
 
     /* ================= MAIN CONTENT WIDGETS ================= */
@@ -590,7 +584,7 @@ st.markdown(
         margin: 0 0 10px 0;
     }}
 
-    /* Clean HTML Table for Top 5 (Syncs 100% with Light & Dark Mode) */
+    /* Clean HTML Table */
     .clean-table {{
         width: 100%;
         border-collapse: collapse;
@@ -844,7 +838,6 @@ def reset_filters():
 
 # --- Synchronized Sidebar Filters ---
 with st.sidebar:
-    # Prominent Light / Dark Mode Pill Switcher in Sidebar
     st.radio(
         "โหมดสีหน้าจอ",
         options=["☀️ Light", "🌙 Dark"],
@@ -895,7 +888,9 @@ with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-status-card">
-            <b>แหล่งข้อมูล:</b> GitHub Repository<br>
+            <b>แหล่งข้อมูลหลัก:</b> <a href="https://github.com/theerachut-s-star/gaming-specs-analytics" target="_blank">GitHub Repository</a><br>
+            <b>อ้างอิงสเปก & คะแนน:</b> Kaggle, TechPowerUp, Intel ARK, AMD, 3DMark, Notebookcheck<br>
+            <b>อ้างอิงราคาตลาด (THB):</b> JIB, Advice, BaNANA IT<br>
             <b>โมเดลพยากรณ์:</b> Random Forest Regressor
         </div>
         """,
@@ -1004,8 +999,8 @@ with col4:
 st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
 
 # --- Navigation Tabs ---
-tab1, tab2, tab3 = st.tabs(
-    ["ภาพรวมและความคุ้มค่า", "ระบบพยากรณ์ราคา (AI)", "ตารางข้อมูลสเปก"]
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["ภาพรวมและความคุ้มค่า", "ระบบพยากรณ์ราคา (AI)", "ตารางข้อมูลสเปก", "แหล่งที่มาข้อมูล"]
 )
 
 with tab1:
@@ -1280,3 +1275,62 @@ with tab3:
             hide_index=True,
             height=460,
         )
+
+with tab4:
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="card-title">เอกสารอ้างอิงแหล่งที่มาของชุดข้อมูล (Data Source & References)</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="card-subtitle">ชุดข้อมูล gaming_pc_laptop_specs.csv (305 รายการ, 16 คุณลักษณะ) จัดทำและเผยแพร่ผ่าน GitHub Repository</div>',
+            unsafe_allow_html=True,
+        )
+        ref_html = f"""
+        <table class="clean-table">
+            <thead>
+                <tr>
+                    <th>หมวดหมู่ข้อมูล</th>
+                    <th>คอลัมน์ที่เกี่ยวข้อง</th>
+                    <th>เว็บไซต์แหล่งอ้างอิง</th>
+                    <th>เจ้าของข้อมูล / หน่วยงาน</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>1. โครงสร้างคุณลักษณะฮาร์ดแวร์</b></td>
+                    <td>Device_Type, Brand, RAM_GB, Storage_GB, Display_Hz</td>
+                    <td><a href="https://www.kaggle.com/datasets" target="_blank" style="color:{BLUE_HEADING};">Kaggle Datasets</a></td>
+                    <td>Kaggle Community (Open Hardware & Laptop Pricing Datasets)</td>
+                </tr>
+                <tr>
+                    <td><b>2. สเปกทางเทคนิคและกำลังไฟ</b></td>
+                    <td>CPU_Brand, CPU_Model, CPU_Cores, GPU_Brand, GPU_Model, VRAM_GB, TDP_Watts</td>
+                    <td>
+                        <a href="https://www.techpowerup.com/gpu-specs/" target="_blank" style="color:{BLUE_HEADING};">TechPowerUp</a>,
+                        <a href="https://ark.intel.com/" target="_blank" style="color:{BLUE_HEADING};">Intel ARK</a>,
+                        <a href="https://www.amd.com/" target="_blank" style="color:{BLUE_HEADING};">AMD Specs</a>
+                    </td>
+                    <td>TechPowerUp, Intel Corporation, AMD</td>
+                </tr>
+                <tr>
+                    <td><b>3. คะแนนประสิทธิภาพกราฟิก</b></td>
+                    <td>Benchmark_Score (3DMark Time Spy Score)</td>
+                    <td>
+                        <a href="https://benchmarks.ul.com/" target="_blank" style="color:{BLUE_HEADING};">UL Solutions (3DMark)</a>,
+                        <a href="https://www.notebookcheck.net/" target="_blank" style="color:{BLUE_HEADING};">Notebookcheck</a>
+                    </td>
+                    <td>UL Solutions & Notebookcheck Reviews</td>
+                </tr>
+                <tr>
+                    <td><b>4. ฐานราคาจำหน่ายในประเทศไทย</b></td>
+                    <td>Price_THB</td>
+                    <td>
+                        <a href="https://www.jib.co.th/" target="_blank" style="color:{BLUE_HEADING};">JIB</a>,
+                        <a href="https://www.advice.co.th/" target="_blank" style="color:{BLUE_HEADING};">Advice</a>,
+                        <a href="https://www.bnn.in.th/" target="_blank" style="color:{BLUE_HEADING};">BaNANA IT</a>
+                    </td>
+                    <td>บจก. เจ.ไอ.บี., บมจ. แอดไวซ์ ไอที อินฟินิท, บมจ. คอมเซเว่น</td>
+                </tr>
+            </tbody>
+        </table>
+        """
+        st.markdown(ref_html, unsafe_allow_html=True)
