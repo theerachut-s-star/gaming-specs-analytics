@@ -16,287 +16,387 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# 2. Comprehensive Clean SaaS Light Theme CSS (Forces crisp light UI regardless of browser dark mode)
+# Initialize Theme State (Default: Light Dashboard + Dark Sidebar)
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+
+# Top-Right Theme Toggle Bar on Main Dashboard
+top_spacer, toggle_col = st.columns([4.2, 1.15])
+with toggle_col:
+    dark_mode = st.toggle(
+        "🌙 โหมดมืด (Dark Mode)",
+        key="dark_mode",
+        help="สลับธีมสีหน้า Dashboard ระหว่างโหมดสว่างและโหมดมืด",
+    )
+
+# 2. Define Dynamic Main Dashboard Palette (Sidebar stays Dark Theme always)
+if dark_mode:
+    MAIN_BG = "#0B1120"
+    HEADER_BG = "rgba(11, 17, 32, 0.88)"
+    HEADER_BORDER = "#1E293B"
+    CARD_BG = "#111827"
+    CARD_ALT_BG = "#1E293B"
+    CARD_BORDER = "#334155"
+    CARD_HOVER_BORDER = "#475569"
+    TEXT_PRIMARY = "#F8FAFC"
+    TEXT_SECONDARY = "#94A3B8"
+    TEXT_MUTED = "#64748B"
+    ACCENT = "#38BDF8"
+    ACCENT_BG = "rgba(56, 189, 248, 0.14)"
+    ACCENT_BORDER = "rgba(56, 189, 248, 0.35)"
+    PILL_BG = "#1E293B"
+    PILL_TEXT = "#CBD5E1"
+    TAB_LIST_BG = "#1E293B"
+    TAB_ACTIVE_BG = "#0F172A"
+    TAB_ACTIVE_TEXT = "#38BDF8"
+    TAB_INACTIVE_TEXT = "#CBD5E1"
+    HERO_GRADIENT = "linear-gradient(125deg, #111827 0%, #111827 60%, #1E293B 100%)"
+    HERO_ACCENT = "#38BDF8"
+    INPUT_BG = "#1E293B"
+    INPUT_BORDER = "#334155"
+    INPUT_TEXT = "#F8FAFC"
+    GRID_COLOR = "#1E293B"
+    CHART_PALETTE = {"Gaming PC": "#38BDF8", "Gaming Laptop": "#FB923C"}
+    GAUGE_BG = "#1E293B"
+    GAUGE_STEPS = [
+        {"range": [20000, 45000], "color": "#172554"},
+        {"range": [45000, 75000], "color": "#1E3A8A"},
+        {"range": [75000, 120000], "color": "#1D4ED8"},
+    ]
+else:
+    MAIN_BG = "#F1F5F9"
+    HEADER_BG = "rgba(241, 245, 249, 0.88)"
+    HEADER_BORDER = "#E2E8F0"
+    CARD_BG = "#FFFFFF"
+    CARD_ALT_BG = "#F8FAFC"
+    CARD_BORDER = "#E2E8F0"
+    CARD_HOVER_BORDER = "#CBD5E1"
+    TEXT_PRIMARY = "#0F172A"
+    TEXT_SECONDARY = "#475569"
+    TEXT_MUTED = "#64748B"
+    ACCENT = "#2563EB"
+    ACCENT_BG = "#EFF6FF"
+    ACCENT_BORDER = "#DBEAFE"
+    PILL_BG = "#F1F5F9"
+    PILL_TEXT = "#475569"
+    TAB_LIST_BG = "#E2E8F0"
+    TAB_ACTIVE_BG = "#FFFFFF"
+    TAB_ACTIVE_TEXT = "#2563EB"
+    TAB_INACTIVE_TEXT = "#334155"
+    HERO_GRADIENT = "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 65%, #EFF6FF 100%)"
+    HERO_ACCENT = "#2563EB"
+    INPUT_BG = "#F8FAFC"
+    INPUT_BORDER = "#CBD5E1"
+    INPUT_TEXT = "#0F172A"
+    GRID_COLOR = "#F1F5F9"
+    CHART_PALETTE = {"Gaming PC": "#2563EB", "Gaming Laptop": "#F97316"}
+    GAUGE_BG = "#F8FAFC"
+    GAUGE_STEPS = [
+        {"range": [20000, 45000], "color": "#EFF6FF"},
+        {"range": [45000, 75000], "color": "#DBEAFE"},
+        {"range": [75000, 120000], "color": "#BFDBFE"},
+    ]
+
+# 3. Inject Custom CSS (Dark Sidebar + Adaptive Light/Dark Main Dashboard)
 st.markdown(
-    """
+    f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
 
-    :root {
-        --primary-color: #2563EB !important;
-        --background-color: #F1F5F9 !important;
-        --secondary-background-color: #FFFFFF !important;
-        --text-color: #0F172A !important;
-        --font: 'Noto Sans Thai', 'Inter', sans-serif !important;
-    }
-
-    html, body, [class*="css"], .stApp {
+    html, body, [class*="css"], .stApp {{
         font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-        color-scheme: light !important;
-    }
+    }}
 
-    /* Main App Canvas */
-    .stApp {
-        background-color: #F1F5F9 !important;
-        color: #0F172A !important;
-    }
+    /* ================= MAIN APP CANVAS ================= */
+    .stApp {{
+        background-color: {MAIN_BG} !important;
+        color: {TEXT_PRIMARY} !important;
+        transition: background-color 0.25s ease, color 0.25s ease;
+    }}
 
-    /* Top Header Bar */
-    header[data-testid="stHeader"] {
-        background-color: rgba(241, 245, 249, 0.85) !important;
+    header[data-testid="stHeader"] {{
+        background-color: {HEADER_BG} !important;
         backdrop-filter: blur(10px);
-        border-bottom: 1px solid #E2E8F0;
-    }
-    header[data-testid="stHeader"] * {
-        color: #334155 !important;
-    }
+        border-bottom: 1px solid {HEADER_BORDER};
+    }}
+    header[data-testid="stHeader"] * {{
+        color: {TEXT_SECONDARY} !important;
+    }}
 
-    .block-container {
-        padding-top: 1.75rem;
+    .block-container {{
+        padding-top: 1.5rem;
         padding-bottom: 3rem;
         max-width: 1400px;
-    }
-    footer {visibility: hidden;}
+    }}
+    footer {{visibility: hidden;}}
 
-    /* ================= SIDEBAR STYLING ================= */
-    section[data-testid="stSidebar"] {
-        background-color: #FFFFFF !important;
-        border-right: 1px solid #E2E8F0 !important;
-    }
+    /* Theme Toggle Label in Main Canvas */
+    div[data-testid="stToggle"] label p {{
+        color: {TEXT_PRIMARY} !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+    }}
+
+    /* ================= DARK SIDEBAR (ALWAYS SLEEK DARK) ================= */
+    section[data-testid="stSidebar"] {{
+        background-color: #0F172A !important;
+        border-right: 1px solid #1E293B !important;
+    }}
     section[data-testid="stSidebar"] > div,
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
-        background-color: #FFFFFF !important;
-    }
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+        background-color: #0F172A !important;
+    }}
 
-    /* Force readable dark slate text inside Sidebar */
+    /* Sidebar Collapse Button */
+    section[data-testid="stSidebar"] button[kind="header"],
+    button[data-testid="stSidebarCollapseButton"] {{
+        color: #CBD5E1 !important;
+        background-color: #1E293B !important;
+        border-radius: 8px !important;
+    }}
+    section[data-testid="stSidebar"] button[kind="header"]:hover {{
+        background-color: #334155 !important;
+        color: #FFFFFF !important;
+    }}
+
+    /* Sidebar Labels */
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] label p,
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        color: #1E293B !important;
+    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{
+        color: #E2E8F0 !important;
         font-weight: 600 !important;
-        font-size: 0.86rem !important;
-    }
+        font-size: 0.85rem !important;
+    }}
 
-    .sidebar-brand {
-        background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
-        border: 1px solid #DBEAFE;
+    /* Sidebar Header Box */
+    .sidebar-brand {{
+        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+        border: 1px solid #334155;
+        border-left: 4px solid #38BDF8;
         border-radius: 12px;
-        padding: 14px 16px;
+        padding: 15px 16px;
         margin-bottom: 18px;
-    }
-    .sidebar-brand-title {
-        font-size: 1.02rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }}
+    .sidebar-brand-title {{
+        font-size: 1.04rem;
         font-weight: 700;
-        color: #0F172A !important;
+        color: #F8FAFC !important;
         margin: 0 0 3px 0;
-    }
-    .sidebar-brand-sub {
+    }}
+    .sidebar-brand-sub {{
         font-size: 0.8rem;
-        color: #64748B !important;
+        color: #94A3B8 !important;
         margin: 0;
-    }
+    }}
 
-    /* High-specificity override for Multiselect & Selectbox (Eliminates black boxes & red tags) */
-    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] > div {
-        background-color: #F8FAFC !important;
-        border: 1px solid #CBD5E1 !important;
+    /* Dark Sidebar Multiselect Boxes */
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+        background-color: #1E293B !important;
+        border: 1px solid #334155 !important;
         border-radius: 10px !important;
-        color: #0F172A !important;
+        color: #F8FAFC !important;
         min-height: 40px !important;
         transition: all 0.15s ease !important;
-    }
-    div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div > div,
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div {
-        background-color: transparent !important;
-        color: #0F172A !important;
-    }
-    div[data-baseweb="select"] > div:hover,
-    div[data-baseweb="select"] > div:focus-within {
-        background-color: #FFFFFF !important;
-        border-color: #2563EB !important;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
-    }
-    div[data-baseweb="select"] input {
-        color: #0F172A !important;
-        -webkit-text-fill-color: #0F172A !important;
-    }
-    div[data-baseweb="select"] svg {
-        fill: #64748B !important;
-        color: #64748B !important;
-    }
+    }}
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div:hover,
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div:focus-within {{
+        border-color: #38BDF8 !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+    }}
+    section[data-testid="stSidebar"] div[data-baseweb="select"] input {{
+        color: #F8FAFC !important;
+        -webkit-text-fill-color: #F8FAFC !important;
+    }}
+    section[data-testid="stSidebar"] div[data-baseweb="select"] svg {{
+        fill: #94A3B8 !important;
+        color: #94A3B8 !important;
+    }}
 
-    /* Clean Soft-Blue Tags inside Multiselect */
-    div[data-testid="stMultiSelect"] span[data-baseweb="tag"],
-    span[data-baseweb="tag"] {
-        background-color: #EFF6FF !important;
-        border: 1px solid #BFDBFE !important;
+    /* Sleek Cyan-Blue Pills inside Dark Sidebar (Replaces Red Tags) */
+    section[data-testid="stSidebar"] span[data-baseweb="tag"] {{
+        background-color: rgba(56, 189, 248, 0.15) !important;
+        border: 1px solid rgba(56, 189, 248, 0.38) !important;
         border-radius: 6px !important;
         padding: 2px 8px !important;
         margin: 2px 4px 2px 0 !important;
-    }
-    div[data-testid="stMultiSelect"] span[data-baseweb="tag"] span,
-    span[data-baseweb="tag"] span {
-        color: #1D4ED8 !important;
+    }}
+    section[data-testid="stSidebar"] span[data-baseweb="tag"] span {{
+        color: #7DD3FC !important;
         font-size: 0.76rem !important;
         font-weight: 600 !important;
-    }
-    div[data-testid="stMultiSelect"] span[data-baseweb="tag"] svg,
-    span[data-baseweb="tag"] svg {
-        fill: #3B82F6 !important;
-        color: #3B82F6 !important;
-    }
-    span[data-baseweb="tag"] svg:hover {
-        fill: #1E40AF !important;
-    }
+    }}
+    section[data-testid="stSidebar"] span[data-baseweb="tag"] svg {{
+        fill: #38BDF8 !important;
+        color: #38BDF8 !important;
+    }}
+    section[data-testid="stSidebar"] span[data-baseweb="tag"] svg:hover {{
+        fill: #FFFFFF !important;
+    }}
 
-    /* Dropdown Popover Menu */
-    div[data-baseweb="popover"],
-    div[data-baseweb="popover"] > div,
-    ul[data-baseweb="menu"] {
-        background-color: #FFFFFF !important;
-        border-color: #E2E8F0 !important;
-    }
-    ul[data-baseweb="menu"] {
-        border: 1px solid #E2E8F0 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08) !important;
-    }
-    ul[data-baseweb="menu"] li {
-        background-color: #FFFFFF !important;
-        color: #0F172A !important;
-        font-size: 0.88rem !important;
-    }
-    ul[data-baseweb="menu"] li:hover,
-    ul[data-baseweb="menu"] li[aria-selected="true"] {
-        background-color: #EFF6FF !important;
-        color: #1D4ED8 !important;
-    }
-
-    /* Clean Royal Blue Sliders (Eliminates red slider) */
-    div[data-testid="stSlider"] div[role="slider"] {
-        background-color: #2563EB !important;
-        border: 2.5px solid #FFFFFF !important;
-        box-shadow: 0 1px 5px rgba(37, 99, 235, 0.45) !important;
-    }
-    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {
-        background: #2563EB !important;
-        background-color: #2563EB !important;
-    }
-    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {
-        background-color: #E2E8F0 !important;
-    }
-    div[data-testid="stSliderTickBarMin"],
-    div[data-testid="stSliderTickBarMax"],
-    div[data-testid="stSliderThumbValue"] {
-        color: #2563EB !important;
+    /* Dark Sidebar Slider (Replaces Red Slider) */
+    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[role="slider"] {{
+        background-color: #38BDF8 !important;
+        border: 2.5px solid #0F172A !important;
+        box-shadow: 0 0 0 2px #38BDF8 !important;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+        background: #38BDF8 !important;
+        background-color: #38BDF8 !important;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {{
+        background-color: #334155 !important;
+    }}
+    section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMin"],
+    section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMax"],
+    section[data-testid="stSidebar"] div[data-testid="stSliderThumbValue"] {{
+        color: #38BDF8 !important;
         background-color: transparent !important;
         font-weight: 600 !important;
         font-size: 0.8rem !important;
-    }
+    }}
 
-    .sidebar-status-card {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
+    /* Dark Sidebar Reset Button */
+    section[data-testid="stSidebar"] button[kind="secondary"] {{
+        background-color: #1E293B !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }}
+    section[data-testid="stSidebar"] button[kind="secondary"]:hover {{
+        background-color: #334155 !important;
+        border-color: #38BDF8 !important;
+        color: #38BDF8 !important;
+    }}
+
+    /* Dark Sidebar Status Card */
+    .sidebar-status-card {{
+        background-color: #1E293B;
+        border: 1px solid #334155;
         border-radius: 10px;
         padding: 12px 14px;
         margin-top: 14px;
         font-size: 0.8rem;
-        color: #475569 !important;
+        color: #94A3B8 !important;
         line-height: 1.6;
-    }
-    .sidebar-status-card b {
-        color: #0F172A !important;
-    }
+    }}
+    .sidebar-status-card b {{
+        color: #F8FAFC !important;
+    }}
+
+    /* ================= MAIN CONTENT WIDGETS (ADAPTIVE LIGHT/DARK) ================= */
+    .stApp section.main div[data-baseweb="select"] > div {{
+        background-color: {INPUT_BG} !important;
+        border: 1px solid {INPUT_BORDER} !important;
+        border-radius: 10px !important;
+        color: {INPUT_TEXT} !important;
+    }}
+    .stApp section.main div[data-baseweb="select"] span,
+    .stApp section.main div[data-baseweb="select"] div {{
+        color: {INPUT_TEXT} !important;
+    }}
+    .stApp section.main div[data-testid="stWidgetLabel"] p {{
+        color: {TEXT_PRIMARY} !important;
+        font-weight: 600 !important;
+    }}
+    .stApp section.main div[data-testid="stSlider"] div[role="slider"] {{
+        background-color: {ACCENT} !important;
+    }}
+    .stApp section.main div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+        background: {ACCENT} !important;
+    }}
+    .stApp section.main div[data-testid="stSliderTickBarMin"],
+    .stApp section.main div[data-testid="stSliderTickBarMax"],
+    .stApp section.main div[data-testid="stSliderThumbValue"] {{
+        color: {ACCENT} !important;
+    }}
 
     /* ================= HERO HEADER ================= */
-    .hero-card {
-        background: linear-gradient(120deg, #FFFFFF 0%, #FFFFFF 65%, #EFF6FF 100%);
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #2563EB;
+    .hero-card {{
+        background: {HERO_GRADIENT};
+        border: 1px solid {CARD_BORDER};
+        border-left: 5px solid {HERO_ACCENT};
         border-radius: 16px;
         padding: 24px 28px;
         margin-bottom: 20px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 16px;
-    }
-    .hero-badge {
+    }}
+    .hero-badge {{
         display: inline-block;
-        background-color: #EFF6FF;
-        color: #2563EB;
-        border: 1px solid #DBEAFE;
+        background-color: {ACCENT_BG};
+        color: {ACCENT};
+        border: 1px solid {ACCENT_BORDER};
         font-size: 0.74rem;
         font-weight: 700;
         padding: 4px 11px;
         border-radius: 999px;
         letter-spacing: 0.04em;
         margin-bottom: 8px;
-    }
-    .hero-title {
+    }}
+    .hero-title {{
         font-size: 1.8rem;
         font-weight: 700;
-        color: #0F172A;
+        color: {TEXT_PRIMARY};
         margin: 0 0 4px 0;
         letter-spacing: -0.02em;
-    }
-    .hero-desc {
+    }}
+    .hero-desc {{
         font-size: 0.94rem;
-        color: #475569;
+        color: {TEXT_SECONDARY};
         margin: 0;
-    }
-    .live-pill {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
+    }}
+    .live-pill {{
+        background-color: {CARD_ALT_BG};
+        border: 1px solid {CARD_BORDER};
         border-radius: 999px;
         padding: 7px 14px;
         font-size: 0.8rem;
         font-weight: 600;
-        color: #334155;
+        color: {TEXT_PRIMARY};
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-    .live-dot {
+    }}
+    .live-dot {{
         height: 8px;
         width: 8px;
         background-color: #10B981;
         border-radius: 50%;
         display: inline-block;
-    }
+    }}
 
-    /* ================= CUSTOM KPI CARDS ================= */
-    .kpi-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
+    /* ================= KPI CARDS ================= */
+    .kpi-card {{
+        background-color: {CARD_BG};
+        border: 1px solid {CARD_BORDER};
         border-radius: 14px;
         padding: 18px 20px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+        transition: transform 0.15s ease, border-color 0.15s ease;
         height: 100%;
-    }
-    .kpi-card:hover {
+    }}
+    .kpi-card:hover {{
         transform: translateY(-2px);
-        border-color: #CBD5E1;
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
-    }
-    .kpi-top {
+        border-color: {CARD_HOVER_BORDER};
+    }}
+    .kpi-top {{
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 8px;
-    }
-    .kpi-title {
+    }}
+    .kpi-title {{
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
-    }
-    .kpi-icon {
+        color: {TEXT_SECONDARY};
+    }}
+    .kpi-icon {{
         width: 30px;
         height: 30px;
         border-radius: 8px;
@@ -305,191 +405,186 @@ st.markdown(
         justify-content: center;
         font-size: 0.95rem;
         font-weight: 700;
-    }
-    .kpi-value {
+    }}
+    .kpi-value {{
         font-size: 1.72rem;
         font-weight: 700;
-        color: #0F172A;
+        color: {TEXT_PRIMARY};
         letter-spacing: -0.02em;
         line-height: 1.2;
         margin-bottom: 8px;
-    }
-    .kpi-sub {
+    }}
+    .kpi-sub {{
         display: inline-block;
-        background-color: #F1F5F9;
-        color: #475569;
+        background-color: {PILL_BG};
+        color: {PILL_TEXT};
         font-size: 0.78rem;
         font-weight: 500;
         padding: 3px 9px;
         border-radius: 6px;
-    }
+    }}
 
-    /* ================= SEGMENTED TABS ================= */
-    .stTabs [data-baseweb="tab-list"] {
+    /* ================= SEGMENTED TABS (HIGH CONTRAST IN BOTH MODES) ================= */
+    .stTabs [data-baseweb="tab-list"] {{
         gap: 6px !important;
-        background-color: #E2E8F0 !important;
+        background-color: {TAB_LIST_BG} !important;
         padding: 4px !important;
         border-radius: 11px !important;
         width: fit-content !important;
-    }
-    .stTabs [data-baseweb="tab"] {
+    }}
+    .stTabs [data-baseweb="tab"] {{
         height: 38px !important;
         border-radius: 8px !important;
         padding: 0 20px !important;
         background-color: transparent !important;
         border: none !important;
-    }
-    .stTabs [data-baseweb="tab"] p {
-        color: #475569 !important;
+    }}
+    .stTabs [data-baseweb="tab"] p,
+    .stTabs [data-baseweb="tab"] span,
+    .stTabs [data-baseweb="tab"] div {{
+        color: {TAB_INACTIVE_TEXT} !important;
         font-size: 0.9rem !important;
         font-weight: 600 !important;
-    }
-    .stTabs [data-baseweb="tab"]:hover p {
-        color: #0F172A !important;
-    }
-    .stTabs [aria-selected="true"] {
-        background-color: #FFFFFF !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1) !important;
-    }
-    .stTabs [aria-selected="true"] p {
-        color: #2563EB !important;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background-color: {TAB_ACTIVE_BG} !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12) !important;
+    }}
+    .stTabs [aria-selected="true"] p,
+    .stTabs [aria-selected="true"] span,
+    .stTabs [aria-selected="true"] div {{
+        color: {TAB_ACTIVE_TEXT} !important;
         font-weight: 700 !important;
-    }
+    }}
     .stTabs [data-baseweb="tab-highlight"],
-    .stTabs [data-baseweb="tab-border"] {
+    .stTabs [data-baseweb="tab-border"] {{
         display: none !important;
-    }
+    }}
 
     /* ================= CARD CONTAINERS & INSIGHTS ================= */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E2E8F0 !important;
+    div[data-testid="stVerticalBlockBorderWrapper"] {{
+        background-color: {CARD_BG} !important;
+        border: 1px solid {CARD_BORDER} !important;
         border-radius: 14px !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02) !important;
-    }
-    .card-title {
+    }}
+    .card-title {{
         font-size: 1.03rem;
         font-weight: 700;
-        color: #0F172A;
+        color: {TEXT_PRIMARY};
         margin: 0 0 2px 0;
-    }
-    .card-subtitle {
+    }}
+    .card-subtitle {{
         font-size: 0.83rem;
-        color: #64748B;
+        color: {TEXT_SECONDARY};
         margin: 0 0 10px 0;
-    }
+    }}
 
-    .insight-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 4px solid #2563EB;
+    .insight-card {{
+        background-color: {CARD_BG};
+        border: 1px solid {CARD_BORDER};
+        border-left: 4px solid {ACCENT};
         border-radius: 12px;
         padding: 16px 18px;
         height: 100%;
-    }
-    .insight-card.orange {
+    }}
+    .insight-card.orange {{
         border-left-color: #F97316;
-    }
-    .insight-card.emerald {
+    }}
+    .insight-card.emerald {{
         border-left-color: #10B981;
-    }
-    .insight-label {
+    }}
+    .insight-label {{
         font-size: 0.78rem;
         font-weight: 700;
-        color: #2563EB;
+        color: {ACCENT};
         text-transform: uppercase;
         letter-spacing: 0.03em;
         margin-bottom: 4px;
-    }
-    .insight-card.orange .insight-label {
-        color: #EA580C;
-    }
-    .insight-card.emerald .insight-label {
-        color: #059669;
-    }
-    .insight-text {
+    }}
+    .insight-card.orange .insight-label {{
+        color: #FB923C;
+    }}
+    .insight-card.emerald .insight-label {{
+        color: #10B981;
+    }}
+    .insight-text {{
         font-size: 0.88rem;
-        color: #334155;
+        color: {TEXT_SECONDARY};
         line-height: 1.5;
         margin: 0;
-    }
+    }}
+    .insight-text b {{
+        color: {TEXT_PRIMARY};
+    }}
 
-    /* Buttons */
-    button[kind="primary"] {
+    /* Main Area Buttons */
+    section.main button[kind="primary"] {{
         background-color: #2563EB !important;
         color: #FFFFFF !important;
         border: none !important;
         border-radius: 10px !important;
         font-weight: 600 !important;
         padding: 0.6rem 1.2rem !important;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
-    }
-    button[kind="primary"]:hover {
+    }}
+    section.main button[kind="primary"]:hover {{
         background-color: #1D4ED8 !important;
-    }
-    button[kind="secondary"] {
-        background-color: #FFFFFF !important;
-        color: #334155 !important;
-        border: 1px solid #CBD5E1 !important;
+    }}
+    section.main button[kind="secondary"] {{
+        background-color: {CARD_BG} !important;
+        color: {TEXT_PRIMARY} !important;
+        border: 1px solid {CARD_BORDER} !important;
         border-radius: 10px !important;
         font-weight: 600 !important;
-    }
-    button[kind="secondary"]:hover {
-        border-color: #2563EB !important;
-        color: #2563EB !important;
-        background-color: #EFF6FF !important;
-    }
+    }}
+    section.main button[kind="secondary"]:hover {{
+        border-color: {ACCENT} !important;
+        color: {ACCENT} !important;
+    }}
 
     /* AI Prediction Box */
-    .prediction-box {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-        border: 1px solid #E2E8F0;
-        border-top: 4px solid #2563EB;
+    .prediction-box {{
+        background-color: {CARD_BG};
+        border: 1px solid {CARD_BORDER};
+        border-top: 4px solid {ACCENT};
         border-radius: 14px;
         padding: 24px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-    .pred-label {
+    }}
+    .pred-label {{
         font-size: 0.84rem;
         font-weight: 600;
-        color: #475569;
+        color: {TEXT_SECONDARY};
         margin-bottom: 4px;
-    }
-    .pred-price {
+    }}
+    .pred-price {{
         font-size: 2.4rem;
         font-weight: 700;
-        color: #2563EB;
+        color: {ACCENT};
         letter-spacing: -0.03em;
         margin: 0 0 16px 0;
-    }
-    .pred-subgrid {
+    }}
+    .pred-subgrid {{
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
         padding-top: 16px;
-        border-top: 1px solid #E2E8F0;
-    }
-    .pred-stat-title {
+        border-top: 1px solid {CARD_BORDER};
+    }}
+    .pred-stat-title {{
         font-size: 0.8rem;
-        color: #64748B;
+        color: {TEXT_SECONDARY};
         margin-bottom: 2px;
-    }
-    .pred-stat-val {
+    }}
+    .pred-stat-val {{
         font-size: 1.08rem;
         font-weight: 700;
-        color: #0F172A;
-    }
+        color: {TEXT_PRIMARY};
+    }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 GITHUB_RAW_URL = "https://raw.githubusercontent.com/theerachut-s-star/gaming-specs-analytics/main/gaming_pc_laptop_specs.csv"
-
-PALETTE = {
-    "Gaming PC": "#2563EB",      # Royal Blue
-    "Gaming Laptop": "#F97316",  # Warm Coral-Orange
-}
 
 
 @st.cache_data
@@ -550,9 +645,9 @@ def train_models(df: pd.DataFrame):
 def style_clean_chart(fig):
     fig.update_layout(
         title=None,
-        font=dict(family="Noto Sans Thai, Inter, sans-serif", color="#334155", size=12),
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
+        font=dict(family="Noto Sans Thai, Inter, sans-serif", color=TEXT_SECONDARY, size=12),
+        paper_bgcolor=CARD_BG,
+        plot_bgcolor=CARD_BG,
         margin=dict(l=12, r=12, t=38, b=16),
         legend=dict(
             orientation="h",
@@ -561,27 +656,27 @@ def style_clean_chart(fig):
             xanchor="left",
             x=0,
             title_text="",
-            font=dict(size=12, color="#334155"),
+            font=dict(size=12, color=TEXT_PRIMARY),
         ),
         hoverlabel=dict(
-            bgcolor="#FFFFFF",
-            bordercolor="#CBD5E1",
-            font=dict(family="Noto Sans Thai, Inter, sans-serif", color="#0F172A", size=12),
+            bgcolor=CARD_BG,
+            bordercolor=CARD_BORDER,
+            font=dict(family="Noto Sans Thai, Inter, sans-serif", color=TEXT_PRIMARY, size=12),
         ),
     )
     fig.update_xaxes(
         showgrid=False,
-        linecolor="#E2E8F0",
-        tickfont=dict(color="#64748B"),
-        title_font=dict(color="#475569", size=12),
+        linecolor=CARD_BORDER,
+        tickfont=dict(color=TEXT_SECONDARY),
+        title_font=dict(color=TEXT_SECONDARY, size=12),
     )
     fig.update_yaxes(
         showgrid=True,
-        gridcolor="#F1F5F9",
+        gridcolor=GRID_COLOR,
         zeroline=False,
-        linecolor="#E2E8F0",
-        tickfont=dict(color="#64748B"),
-        title_font=dict(color="#475569", size=12),
+        linecolor=CARD_BORDER,
+        tickfont=dict(color=TEXT_SECONDARY),
+        title_font=dict(color=TEXT_SECONDARY, size=12),
     )
     return fig
 
@@ -611,7 +706,7 @@ def reset_filters():
     st.session_state.f_price = (min_price, max_price)
 
 
-# --- Sidebar Filters ---
+# --- Dark Sidebar Filters ---
 with st.sidebar:
     st.markdown(
         """
@@ -670,6 +765,7 @@ filtered_df = df[
 ]
 
 # --- Hero Header ---
+mode_label = "Dark Theme" if dark_mode else "Light Theme"
 st.markdown(
     f"""
     <div class="hero-card">
@@ -681,7 +777,7 @@ st.markdown(
             </p>
         </div>
         <div class="live-pill">
-            <span class="live-dot"></span> GitHub Live Data • {len(df)} Models
+            <span class="live-dot"></span> GitHub Live Data • {len(df)} Models ({mode_label})
         </div>
     </div>
     """,
@@ -692,7 +788,7 @@ if filtered_df.empty:
     st.info("ไม่พบรายการที่ตรงกับตัวกรองที่เลือก กรุณากด 'รีเซ็ตตัวกรองทั้งหมด' หรือปรับเงื่อนไขในแถบด้านซ้าย")
     st.stop()
 
-# --- Custom Crisp KPI Cards Row ---
+# --- KPI Cards Row ---
 avg_price = filtered_df["Price_THB"].mean()
 avg_bench = filtered_df["Benchmark_Score"].mean()
 avg_cost_pts = filtered_df["Cost_Per_1000_Pts"].mean()
@@ -706,7 +802,7 @@ with col1:
         <div class="kpi-card">
             <div class="kpi-top">
                 <span class="kpi-title">จำนวนรุ่นที่แสดง</span>
-                <span class="kpi-icon" style="background:#EFF6FF; color:#2563EB;">#</span>
+                <span class="kpi-icon" style="background:rgba(37,99,235,0.14); color:#3B82F6;">#</span>
             </div>
             <div class="kpi-value">{len(filtered_df):,} รุ่น</div>
             <span class="kpi-sub">จากทั้งหมด {len(df):,} รุ่น</span>
@@ -721,7 +817,7 @@ with col2:
         <div class="kpi-card">
             <div class="kpi-top">
                 <span class="kpi-title">ราคาจำหน่ายเฉลี่ย</span>
-                <span class="kpi-icon" style="background:#ECFDF5; color:#059669;">฿</span>
+                <span class="kpi-icon" style="background:rgba(16,185,129,0.14); color:#10B981;">฿</span>
             </div>
             <div class="kpi-value">฿{avg_price:,.0f}</div>
             <span class="kpi-sub">เริ่มต้น ฿{filtered_df['Price_THB'].min():,.0f}</span>
@@ -736,7 +832,7 @@ with col3:
         <div class="kpi-card">
             <div class="kpi-top">
                 <span class="kpi-title">คะแนน 3DMark เฉลี่ย</span>
-                <span class="kpi-icon" style="background:#FFF7ED; color:#EA580C;">⚡</span>
+                <span class="kpi-icon" style="background:rgba(249,115,22,0.14); color:#F97316;">⚡</span>
             </div>
             <div class="kpi-value">{avg_bench:,.0f}</div>
             <span class="kpi-sub">สูงสุด {filtered_df['Benchmark_Score'].max():,.0f} คะแนน</span>
@@ -751,7 +847,7 @@ with col4:
         <div class="kpi-card">
             <div class="kpi-top">
                 <span class="kpi-title">ต้นทุนต่อ 1,000 คะแนน</span>
-                <span class="kpi-icon" style="background:#F5F3FF; color:#7C3AED;">★</span>
+                <span class="kpi-icon" style="background:rgba(139,92,246,0.14); color:#8B5CF6;">★</span>
             </div>
             <div class="kpi-value">฿{avg_cost_pts:,.0f}</div>
             <span class="kpi-sub">กำลังไฟเฉลี่ย {avg_tdp:.0f} W</span>
@@ -782,8 +878,8 @@ with tab1:
                 color="Device_Type",
                 size="VRAM_GB",
                 size_max=13,
-                opacity=0.84,
-                color_discrete_map=PALETTE,
+                opacity=0.85,
+                color_discrete_map=CHART_PALETTE,
                 hover_data=["Brand", "CPU_Model", "GPU_Model", "RAM_GB", "TDP_Watts"],
                 labels={
                     "Benchmark_Score": "คะแนน 3DMark Time Spy",
@@ -808,7 +904,7 @@ with tab1:
                 y="Price_THB",
                 color="Device_Type",
                 barmode="group",
-                color_discrete_map=PALETTE,
+                color_discrete_map=CHART_PALETTE,
                 labels={
                     "GPU_Model": "รุ่นการ์ดจอ",
                     "Price_THB": "ราคาเฉลี่ย (บาท)",
@@ -828,7 +924,7 @@ with tab1:
                 x="Brand",
                 y="Cost_Per_1000_Pts",
                 color="Device_Type",
-                color_discrete_map=PALETTE,
+                color_discrete_map=CHART_PALETTE,
                 labels={
                     "Cost_Per_1000_Pts": "บาท / 1,000 คะแนน",
                     "Brand": "แบรนด์",
@@ -982,26 +1078,22 @@ with tab2:
                 go.Indicator(
                     mode="gauge+number",
                     value=pred_price,
-                    number={"prefix": "฿", "valueformat": ",.0f", "font": {"size": 26, "color": "#0F172A"}},
+                    number={"prefix": "฿", "valueformat": ",.0f", "font": {"size": 26, "color": TEXT_PRIMARY}},
                     gauge={
-                        "axis": {"range": [df["Price_THB"].min(), df["Price_THB"].max()], "tickcolor": "#94A3B8"},
-                        "bar": {"color": "#2563EB", "thickness": 0.28},
-                        "bgcolor": "#F8FAFC",
+                        "axis": {"range": [df["Price_THB"].min(), df["Price_THB"].max()], "tickcolor": TEXT_MUTED},
+                        "bar": {"color": ACCENT, "thickness": 0.28},
+                        "bgcolor": GAUGE_BG,
                         "borderwidth": 1,
-                        "bordercolor": "#E2E8F0",
-                        "steps": [
-                            {"range": [20000, 45000], "color": "#EFF6FF"},
-                            {"range": [45000, 75000], "color": "#DBEAFE"},
-                            {"range": [75000, 120000], "color": "#BFDBFE"},
-                        ],
+                        "bordercolor": CARD_BORDER,
+                        "steps": GAUGE_STEPS,
                     },
                 )
             )
             fig_gauge.update_layout(
                 height=225,
                 margin=dict(l=24, r=24, t=20, b=12),
-                paper_bgcolor="#FFFFFF",
-                font={"family": "Noto Sans Thai, Inter, sans-serif"},
+                paper_bgcolor=CARD_BG,
+                font={"family": "Noto Sans Thai, Inter, sans-serif", "color": TEXT_SECONDARY},
             )
             st.plotly_chart(fig_gauge, use_container_width=True)
 
