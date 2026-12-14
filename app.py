@@ -43,13 +43,16 @@ if dark_mode:
     TEXT_PRIMARY = "#F8FAFC"
     TEXT_SECONDARY = "#94A3B8"
     TEXT_MUTED = "#64748B"
+    # Blue Section Headings
+    BLUE_HEADING = "#38BDF8"
     ACCENT = "#38BDF8"
     ACCENT_BG = "rgba(56, 189, 248, 0.14)"
     ACCENT_BORDER = "rgba(56, 189, 248, 0.35)"
-    # Emerald Green Filter Tags & Accents (Dark Mode)
+    # Green Filter Tags & Slider (Replaces Red Boxes)
+    GREEN_BOX_BG = "#059669"
+    GREEN_BOX_HOVER = "#10B981"
+    GREEN_BOX_BORDER = "#34D399"
     GREEN_TEXT = "#34D399"
-    GREEN_BG = "rgba(16, 185, 129, 0.18)"
-    GREEN_BORDER = "rgba(52, 211, 153, 0.45)"
     GREEN_SOLID = "#10B981"
     # Filter Boxes & Inputs (Dark Mode)
     INPUT_BG = "#1E293B"
@@ -86,14 +89,17 @@ else:
     TEXT_PRIMARY = "#0F172A"
     TEXT_SECONDARY = "#475569"
     TEXT_MUTED = "#64748B"
+    # Blue Section Headings
+    BLUE_HEADING = "#2563EB"
     ACCENT = "#2563EB"
     ACCENT_BG = "#EFF6FF"
     ACCENT_BORDER = "#DBEAFE"
-    # Emerald Green Filter Tags & Accents (Light Mode)
-    GREEN_TEXT = "#047857"
-    GREEN_BG = "#ECFDF5"
-    GREEN_BORDER = "#6EE7B7"
-    GREEN_SOLID = "#059669"
+    # Green Filter Tags & Slider (Replaces Red Boxes)
+    GREEN_BOX_BG = "#10B981"
+    GREEN_BOX_HOVER = "#059669"
+    GREEN_BOX_BORDER = "#059669"
+    GREEN_TEXT = "#059669"
+    GREEN_SOLID = "#10B981"
     # Filter Boxes & Inputs (Light Mode)
     INPUT_BG = "#F8FAFC"
     INPUT_HOVER_BG = "#FFFFFF"
@@ -107,7 +113,7 @@ else:
     TAB_ACTIVE_TEXT = "#2563EB"
     TAB_INACTIVE_TEXT = "#334155"
     HERO_GRADIENT = "linear-gradient(125deg, #FFFFFF 0%, #FFFFFF 65%, #EFF6FF 100%)"
-    SIDEBAR_BRAND_BG = "linear-gradient(135deg, #ECFDF5 0%, #F8FAFC 100%)"
+    SIDEBAR_BRAND_BG = "linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%)"
     GRID_COLOR = "#F1F5F9"
     CHART_PALETTE = {"Gaming PC": "#2563EB", "Gaming Laptop": "#F97316"}
     GAUGE_BG = "#F8FAFC"
@@ -117,11 +123,18 @@ else:
         {"range": [75000, 120000], "color": "#BFDBFE"},
     ]
 
-# 3. High-Specificity CSS (Synchronizes Sidebar & Filter Boxes with Active Theme + Green Tags)
+# 3. Custom CSS (Blue Headings + Green Filter Boxes + Synchronized Light/Dark Theme)
 st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
+
+    :root {{
+        --primary-color: {GREEN_SOLID} !important;
+        --background-color: {MAIN_BG} !important;
+        --secondary-background-color: {CARD_BG} !important;
+        --text-color: {TEXT_PRIMARY} !important;
+    }}
 
     html, body, [class*="css"], .stApp {{
         font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -177,19 +190,20 @@ st.markdown(
         border-radius: 8px !important;
     }}
 
-    /* Sidebar Filter Widget Labels (ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ) */
+    /* Blue Filter Section Headings (ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ, ช่วงงบประมาณ) */
     html body .stApp section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label,
     html body .stApp section[data-testid="stSidebar"] label p {{
-        color: {GREEN_TEXT} !important;
+        color: {BLUE_HEADING} !important;
         font-weight: 700 !important;
-        font-size: 0.86rem !important;
+        font-size: 0.9rem !important;
     }}
 
-    /* Sidebar Brand Box (Synchronized with Dashboard Theme) */
+    /* Sidebar Brand Box (Synchronized with Dashboard Theme + Blue Accent) */
     .sidebar-brand {{
         background: {SIDEBAR_BRAND_BG};
-        border: 1px solid {GREEN_BORDER};
-        border-left: 4px solid {GREEN_SOLID};
+        border: 1px solid {ACCENT_BORDER};
+        border-left: 4px solid {BLUE_HEADING};
         border-radius: 12px;
         padding: 15px 16px;
         margin-bottom: 18px;
@@ -198,7 +212,7 @@ st.markdown(
     .sidebar-brand-title {{
         font-size: 1.04rem;
         font-weight: 700;
-        color: {TEXT_PRIMARY} !important;
+        color: {BLUE_HEADING} !important;
         margin: 0 0 3px 0;
     }}
     .sidebar-brand-sub {{
@@ -207,24 +221,24 @@ st.markdown(
         margin: 0;
     }}
 
-    /* High-Specificity Select & Multiselect Input Boxes (Matches Active Dashboard Theme) */
-    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div {{
+    /* Multiselect Container Box (Matches Light/Dark Dashboard Theme) */
+    html body .stApp [data-testid="stMultiSelect"] > div,
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"],
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+    html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
         background-color: {INPUT_BG} !important;
-        border: 1px solid {INPUT_BORDER} !important;
+        border-color: {INPUT_BORDER} !important;
+        color: {INPUT_TEXT} !important;
         border-radius: 10px !important;
-        color: {INPUT_TEXT} !important;
-        min-height: 40px !important;
-        transition: all 0.15s ease !important;
     }}
-    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div > div {{
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div:first-child {{
         background-color: transparent !important;
-        color: {INPUT_TEXT} !important;
     }}
-    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div:hover,
-    html body .stApp [data-baseweb="select"][data-baseweb="select"][data-baseweb="select"] > div:focus-within {{
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div:hover,
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within,
+    html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {{
         background-color: {INPUT_HOVER_BG} !important;
-        border-color: {GREEN_SOLID} !important;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+        border-color: {BLUE_HEADING} !important;
     }}
     html body .stApp [data-baseweb="select"] input {{
         color: {INPUT_TEXT} !important;
@@ -235,75 +249,84 @@ st.markdown(
         color: {TEXT_SECONDARY} !important;
     }}
 
-    /* Emerald Green Filter Tags (Replaces Red Tags in ประเภทอุปกรณ์, แบรนด์ผู้ผลิต, รุ่นการ์ดจอ) */
-    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] {{
-        background-color: {GREEN_BG} !important;
-        border: 1px solid {GREEN_BORDER} !important;
-        border-radius: 6px !important;
+    /* GREEN TAG BOXES (Replaces all Red Pills: Gaming PC, ASUS, RTX 4060, etc.) */
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"],
+    html body .stApp [data-testid="stMultiSelectTag"],
+    html body .stApp span[data-baseweb="tag"] {{
+        background-color: {GREEN_BOX_BG} !important;
+        border: 1px solid {GREEN_BOX_BORDER} !important;
+        border-radius: 7px !important;
         padding: 2px 8px !important;
         margin: 2px 4px 2px 0 !important;
     }}
-    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] span,
-    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] div {{
-        color: {GREEN_TEXT} !important;
-        font-size: 0.77rem !important;
-        font-weight: 700 !important;
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"]:hover,
+    html body .stApp [data-testid="stMultiSelectTag"]:hover,
+    html body .stApp span[data-baseweb="tag"]:hover {{
+        background-color: {GREEN_BOX_HOVER} !important;
     }}
-    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] svg {{
-        fill: {GREEN_TEXT} !important;
-        color: {GREEN_TEXT} !important;
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] span,
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] div,
+    html body .stApp [data-testid="stMultiSelectTag"] span,
+    html body .stApp span[data-baseweb="tag"] span {{
+        color: #FFFFFF !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
     }}
-    html body .stApp [data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"][data-baseweb="tag"] svg:hover {{
-        opacity: 0.75 !important;
+    html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] svg,
+    html body .stApp [data-testid="stMultiSelectTag"] svg,
+    html body .stApp span[data-baseweb="tag"] svg {{
+        fill: #FFFFFF !important;
+        color: #FFFFFF !important;
     }}
 
-    /* Dropdown Menu Popover (Matches Active Theme) */
+    /* Dropdown Menu Popover */
     html body [data-baseweb="popover"],
     html body [data-baseweb="popover"] > div,
-    html body ul[data-baseweb="menu"][data-baseweb="menu"] {{
+    html body ul[data-baseweb="menu"] {{
         background-color: {CARD_BG} !important;
         border-color: {CARD_BORDER} !important;
     }}
-    html body ul[data-baseweb="menu"][data-baseweb="menu"] {{
+    html body ul[data-baseweb="menu"] {{
         border: 1px solid {CARD_BORDER} !important;
         border-radius: 10px !important;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
     }}
-    html body ul[data-baseweb="menu"][data-baseweb="menu"] li {{
+    html body ul[data-baseweb="menu"] li {{
         background-color: {CARD_BG} !important;
         color: {TEXT_PRIMARY} !important;
         font-size: 0.88rem !important;
     }}
-    html body ul[data-baseweb="menu"][data-baseweb="menu"] li:hover,
-    html body ul[data-baseweb="menu"][data-baseweb="menu"] li[aria-selected="true"] {{
-        background-color: {GREEN_BG} !important;
+    html body ul[data-baseweb="menu"] li:hover,
+    html body ul[data-baseweb="menu"] li[aria-selected="true"] {{
+        background-color: rgba(16, 185, 129, 0.15) !important;
         color: {GREEN_TEXT} !important;
         font-weight: 600 !important;
     }}
 
-    /* Emerald Green Sidebar Slider (Replaces Red Slider) */
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[role="slider"] {{
+    /* GREEN SLIDER IN SIDEBAR (Replaces Red Slider) */
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"],
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderThumb"] {{
         background-color: {GREEN_SOLID} !important;
-        border: 2.5px solid {SIDEBAR_BG} !important;
-        box-shadow: 0 0 0 2px {GREEN_SOLID} !important;
+        border: 2.5px solid #FFFFFF !important;
+        box-shadow: 0 1px 5px rgba(16, 185, 129, 0.5) !important;
     }}
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {{
         background: {GREEN_SOLID} !important;
         background-color: {GREEN_SOLID} !important;
     }}
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(1) {{
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(1) {{
         background-color: {SLIDER_TRACK} !important;
     }}
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMin"],
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderTickBarMax"],
-    html body .stApp section[data-testid="stSidebar"] div[data-testid="stSliderThumbValue"] {{
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderTickBarMin"],
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderTickBarMax"],
+    html body .stApp section[data-testid="stSidebar"] [data-testid="stSliderThumbValue"] {{
         color: {GREEN_TEXT} !important;
         background-color: transparent !important;
         font-weight: 700 !important;
-        font-size: 0.8rem !important;
+        font-size: 0.82rem !important;
     }}
 
-    /* Sidebar Reset Button (Matches Active Theme) */
+    /* Sidebar Reset Button */
     html body .stApp section[data-testid="stSidebar"] button[kind="secondary"] {{
         background-color: {INPUT_BG} !important;
         color: {TEXT_PRIMARY} !important;
@@ -312,12 +335,12 @@ st.markdown(
         font-weight: 600 !important;
     }}
     html body .stApp section[data-testid="stSidebar"] button[kind="secondary"]:hover {{
-        background-color: {GREEN_BG} !important;
-        border-color: {GREEN_SOLID} !important;
-        color: {GREEN_TEXT} !important;
+        background-color: {ACCENT_BG} !important;
+        border-color: {BLUE_HEADING} !important;
+        color: {BLUE_HEADING} !important;
     }}
 
-    /* Sidebar Status Card (Matches Active Theme) */
+    /* Sidebar Status Card */
     .sidebar-status-card {{
         background-color: {INPUT_BG};
         border: 1px solid {INPUT_BORDER};
@@ -333,19 +356,19 @@ st.markdown(
     }}
 
     /* ================= MAIN CONTENT WIDGETS ================= */
-    html body .stApp section.main div[data-testid="stWidgetLabel"] p {{
-        color: {TEXT_PRIMARY} !important;
+    html body .stApp section.main [data-testid="stWidgetLabel"] p {{
+        color: {BLUE_HEADING} !important;
         font-weight: 600 !important;
     }}
-    html body .stApp section.main div[data-testid="stSlider"] div[role="slider"] {{
+    html body .stApp section.main [data-testid="stSlider"] [role="slider"] {{
         background-color: {ACCENT} !important;
     }}
-    html body .stApp section.main div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    html body .stApp section.main [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:nth-child(2) {{
         background: {ACCENT} !important;
     }}
-    html body .stApp section.main div[data-testid="stSliderTickBarMin"],
-    html body .stApp section.main div[data-testid="stSliderTickBarMax"],
-    html body .stApp section.main div[data-testid="stSliderThumbValue"] {{
+    html body .stApp section.main [data-testid="stSliderTickBarMin"],
+    html body .stApp section.main [data-testid="stSliderTickBarMax"],
+    html body .stApp section.main [data-testid="stSliderThumbValue"] {{
         color: {ACCENT} !important;
     }}
 
@@ -431,7 +454,7 @@ st.markdown(
     .kpi-title {{
         font-size: 0.85rem;
         font-weight: 600;
-        color: {TEXT_SECONDARY};
+        color: {BLUE_HEADING};
     }}
     .kpi-icon {{
         width: 30px;
@@ -507,7 +530,7 @@ st.markdown(
     .card-title {{
         font-size: 1.03rem;
         font-weight: 700;
-        color: {TEXT_PRIMARY};
+        color: {BLUE_HEADING};
         margin: 0 0 2px 0;
     }}
     .card-subtitle {{
